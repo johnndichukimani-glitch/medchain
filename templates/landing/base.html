@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediChain - Blockchain Healthcare Records</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+   <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body class="min-h-screen">
+<header class="sticky top-0 z-50 hero-gradient">
+    <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-20">
+            <!-- Logo -->
+             <div class="flex-shrink-0 flex items-center group">
+                <h1 class="text-2xl font-bold">
+                    <a href="{% url 'core:home' %}" class="text-indigo-500">Med<span class="text-white">Chain</span></a>
+                </h1>
+            </div>
+
+            <!-- Mobile menu button -->
+            <div class="flex md:hidden">
+                <button type="button" id="mobile-menu-button" class="text-gray-400 hover:text-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-md p-1 transition-all duration-300">
+                    <span class="sr-only">Open main menu</span>
+                    <i class="fas fa-bars text-2xl transition-transform duration-300 hover:scale-110"></i>
+                </button>
+            </div>
+
+            <!-- Desktop Navigation -->
+            <div class="hidden md:flex md:items-center md:space-x-6">
+                <ul class="flex space-x-6">
+                    <li>
+                        <a href="{% url 'core:home' %}" class="block text-gray-400 hover:text-indigo-400 hover:bg-gray-800/50 pl-3 py-2 rounded transition-all duration-300 hover:border-l-4 hover:border-indigo-500 active">Home</a>
+                    </li>
+
+
+                    <li>
+                        <a href="{% url 'core:features' %}" class="block text-gray-400 hover:text-indigo-400 hover:bg-gray-800/50 pl-3 py-2 rounded transition-all duration-300 hover:border-l-4 hover:border-indigo-500">Features</a>
+                    </li>
+
+                   <li>
+                    <a href="{% url 'core:pricing' %}" class="block text-gray-400 hover:text-indigo-400 hover:bg-gray-800/50 pl-3 py-2 rounded transition-all duration-300 hover:border-l-4 hover:border-indigo-500">Pricing</a>
+                  </li>
+                     <li>
+                    <a href="{% url 'core:contact' %}" class="block text-gray-400 hover:text-indigo-400 hover:bg-gray-800/50 pl-3 py-2 rounded transition-all duration-300 hover:border-l-4 hover:border-indigo-500">Contact Us</a>
+                  </li>
+
+                </ul>
+
+
+                    <a href="{% url 'accounts:login' %}" class="brn bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-semibold px-4 py-2 rounded-lg hover:from-indigo-600 hover:to-purple-700 transition duration-300 transform hover:scale-105 shadow-lg focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50">
+                        <i class="fas fa-sign-in-alt mr-2"></i> SignIn
+                    </a>
+                </div>
+            </div>
+
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="md:hidden hidden transform transition-all duration-300 opacity-0 scale-95 ease-out">
+            <ul class="px-2 pt-2 pb-3 space-y-1 border-b border-gray-700/50">
+                <li>
+                    <a href="{% url 'core:home' %}" class="block text-indigo-400 font-semibold border-l-4 border-indigo-500 pl-3 py-2 rounded transition-all duration-300 hover:bg-indigo-900/20">Home</a>
+                </li>
+
+
+                <li>
+                    <a href="{% url 'core:features' %}" class="block text-gray-400 hover:text-indigo-400 hover:bg-gray-800/50 pl-3 py-2 rounded transition-all duration-300 hover:border-l-4 hover:border-indigo-500">Features</a>
+                </li>
+
+                <li>
+                    <a href="{% url 'core:pricing' %}" class="block text-gray-400 hover:text-indigo-400 hover:bg-gray-800/50 pl-3 py-2 rounded transition-all duration-300 hover:border-l-4 hover:border-indigo-500">Pricing</a>
+                </li>
+
+                <li>
+                    <a href="{% url 'core:contact' %}" class="block text-gray-400 hover:text-indigo-400 hover:bg-gray-800/50 pl-3 py-2 rounded transition-all duration-300 hover:border-l-4 hover:border-indigo-500">Contact Us</a>
+                </li>
+
+
+            </ul>
+
+            <a href="{% url 'accounts:login' %}" class="btn mt-5 bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-semibold px-4 py-2 rounded-lg hover:from-indigo-600 hover:to-purple-700 transition duration-300 shadow-lg focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50 w-full">
+                <i class="fas fa-sign-in-alt mr-2"></i> SignIn
+            </a>
+
+        </div>
+    </nav>
+</header>
+
+
+
+    <!-- Hero Section with Dynamic Elements -->
+    <section class="hero-gradient py-24 relative overflow-hidden">
+        <div class="absolute inset-0 bg-grid-pattern opacity-5"></div>
+        <div class="container mx-auto px-6 flex flex-col-reverse md:flex-row items-center relative z-10">
+            <div class="md:w-1/2 text-center md:text-left ">
+                <h1 class=" text-3xl fade-in font-bold mb-6 text-white text-opacity-75">
+                    {% block head %}
+
+                    {% endblock head %}
+                </h1>
+                <p class="text-gray-400 fade-in mb-8 max-w-xl">
+                     {% block description %}
+
+                    {% endblock description %}
+                </p>
+            </div>
+        </div>
+        <div class="absolute bottom-0 left-0 right-0">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320" class="text-gray-900 fill-current">
+                <path fill-opacity="1" d="M0,96L48,112C96,128,192,160,288,186.7C384,213,480,235,576,218.7C672,203,768,149,864,144C960,139,1056,181,1152,176C1248,171,1344,117,1392,90.7L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+            </svg>
+        </div>
+    </section>
+
+
+  {% block content %}
+
+  {% endblock%}
+
+
+
+
+
+
+    <!-- Footer with Dark Theme -->
+    <footer class="bg-gray-900 text-gray-400 py-12 border-t border-gray-800">
+        <div class="container mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div>
+                <div class="flex items-center mb-4">
+                    <h3 class="text-xl font-bold gradient-text">MediChain</h3>
+                </div>
+
+            </div>
+            </div>
+    </footer>
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>

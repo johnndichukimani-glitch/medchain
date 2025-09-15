@@ -1,0 +1,96 @@
+{% extends 'records/base.html' %}
+
+{% block title %}Grant Access{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="bg-gray-800 rounded-lg shadow-lg overflow-hidden">
+        <div class="bg-teal-600 px-4 py-3">
+            <h1 class="text-xl font-medium text-white">Grant Access to Medical Records</h1>
+        </div>
+
+        <div class="p-6">
+
+
+            <!-- Access Grant Form -->
+            <form method="POST" class="max-w-lg mx-auto text-gray-900"  action="{% url 'records:grant_access' access_request.id %}">
+                {% csrf_token %}
+
+                <div class="space-y-4">
+                    <!-- Hidden fields -->
+                    {{ form.request.as_hidden }}
+                    {{ form.granted_by.as_hidden }}
+                    {{ form.granted_to.as_hidden }}
+
+                    <!-- Validity Days -->
+                    <div>
+                        <label for="{{ form.validity_days.id_for_label }}" class="block text-gray-300 mb-1">Validity (Days)</label>
+                        <div class="relative">
+                            {{ form.validity_days }}
+                            {% if form.validity_days.errors %}
+                                <div class="text-red-400 text-sm mt-1">{{ form.validity_days.errors }}</div>
+                            {% endif %}
+                            <p class="text-gray-400 text-xs mt-1">Enter the number of days this access should remain valid (1-365)</p>
+                        </div>
+                    </div>
+
+                    <!-- Access Level -->
+                    <div>
+                        <label for="{{ form.access_level.id_for_label }}" class="block text-gray-300 mb-1">Access Level</label>
+                        <div class="relative">
+                            {{ form.access_level }}
+                            {% if form.access_level.errors %}
+                                <div class="text-red-400 text-sm mt-1">{{ form.access_level.errors }}</div>
+                            {% endif %}
+                            <p class="text-gray-400 text-xs mt-1">Select the level of access you want to grant</p>
+                        </div>
+                    </div>
+
+                    <!-- Grant Notes -->
+                    <div>
+                        <label for="{{ form.grant_notes.id_for_label }}" class="block text-gray-300 mb-1">Notes</label>
+                        <div class="relative">
+                            {{ form.grant_notes }}
+                            {% if form.grant_notes.errors %}
+                                <div class="text-red-400 text-sm mt-1">{{ form.grant_notes.errors }}</div>
+                            {% endif %}
+                            <p class="text-gray-400 text-xs mt-1">Optional: Add any notes about this access grant</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Security Notice -->
+                <div class="mt-6 p-3 bg-gray-700 rounded-lg text-sm text-gray-300">
+                    <p class="font-medium text-yellow-400">Security Notice</p>
+                    <p class="mt-1">By granting access, you are allowing this individual to view your medical records according to the permissions specified above. This action will be recorded on the blockchain for security and auditability.</p>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="mt-6 flex justify-end space-x-3">
+                    <a href="{% url 'records:manage_access_requests' %}" class="px-4 py-2 border border-gray-600 text-gray-300 rounded hover:bg-gray-700">Cancel</a>
+                    <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">Grant Access</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Add styling to Django form fields
+    document.addEventListener('DOMContentLoaded', function() {
+        // Validity days field
+        const validityDaysField = document.getElementById('{{ form.validity_days.id_for_label }}');
+        validityDaysField.classList.add('bg-gray-700', 'text-gray-200', 'border', 'border-gray-600', 'rounded', 'w-full', 'p-2');
+        
+        // Access level field
+        const accessLevelField = document.getElementById('{{ form.access_level.id_for_label }}');
+        accessLevelField.classList.add('bg-gray-700', 'text-gray-200', 'border', 'border-gray-600', 'rounded', 'w-full', 'p-2');
+        
+        // Grant notes field
+        const grantNotesField = document.getElementById('{{ form.grant_notes.id_for_label }}');
+        grantNotesField.classList.add('bg-gray-700', 'text-gray-200', 'border', 'border-gray-600', 'rounded', 'w-full', 'p-2');
+    });
+</script>
+{% endblock %}

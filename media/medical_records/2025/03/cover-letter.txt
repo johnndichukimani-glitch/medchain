@@ -1,0 +1,36 @@
+John Ndichu Kimani
+Nairobi, Kenya
++254112734656
+johnndichu104@gmail.com
+
+[Current Date]
+
+UNDP Unit of Information and Technology Management
+UN City, Copenhagen
+
+Dear Hiring Manager,
+
+I am writing to express my strong interest in the Software Developer Internship position with the UNDP Unit of Information and Technology Management in Copenhagen. As a versatile Software Engineer with recent intensive training in full-stack web development and quality assurance, I am excited about the prospect of contributing my diverse skill set to UNDP's mission of driving global development through innovative technology solutions.
+
+My technical expertise and recent internship experience align exceptionally well with the requirements outlined in your job description:
+
+1. Full Stack Development: I am proficient in a wide range of technologies including Java, SpringBoot, JavaScript, TypeScript, Angular, React.js, and Node.js. This comprehensive skill set enables me to develop end-to-end web applications efficiently and effectively.
+
+2. Cloud and DevOps Technologies: Through my recent internship at teach2give, I gained hands-on experience with Docker containerization and Azure Cloud deployment. This experience positions me well to quickly adapt to and contribute to UNDP's cloud-based projects and DevOps practices.
+
+3. Data Management and APIs: My experience with Microsoft SQL Server, Prisma ORM, and RESTful APIs aligns perfectly with UNDP's needs for robust data management and integration of third-party services.
+
+4. Testing and Quality Assurance: I have comprehensive experience in various testing methodologies, including unit testing with Jest, E2E testing with Cypress, and performance testing with K6. This expertise will be invaluable in ensuring the reliability and efficiency of UNDP's software solutions.
+
+5. UI/UX Design: My proficiency in Figma for web design allows me to contribute not only to the functionality of applications but also to their user experience and visual appeal.
+
+6. Continuous Learning and Adaptation: My recent internship demonstrates my ability to quickly learn and apply new technologies. I am excited about the prospect of expanding my knowledge further, particularly in areas such as Office 365 and SharePoint Online.
+
+What sets me apart is my holistic approach to software development, combining strong technical skills with a keen eye for user experience and a commitment to quality. I am particularly excited about the opportunity to apply these skills to UNDP's innovative projects, such as expanding collaboration tools and automating business processes.
+
+I am deeply inspired by UNDP's commitment to fostering innovation, sustainability, and global development. The opportunity to work alongside a diverse, international team and contribute to projects with far-reaching impact is incredibly motivating. I am eager to bring my technical expertise, creative problem-solving skills, and passionate dedication to your team.
+
+Thank you for considering my application. I look forward to the opportunity to discuss how my skills, enthusiasm, and commitment to continuous learning can contribute to the innovative work of the UNDP/ITM team.
+
+Sincerely,
+John Ndichu Kimani

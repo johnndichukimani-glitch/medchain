@@ -1,0 +1,92 @@
+{% extends 'records/base.html' %}
+
+{% block title %}Share Medical Record{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto p-4">
+  <div class="bg-gray-800 rounded-lg shadow-lg p-6">
+    <h1 class="text-2xl font-bold text-gray-100 mb-6">Share Medical Record</h1>
+    
+    <div class="mb-4">
+      <h2 class="text-xl text-gray-200">{{ record.title }}</h2>
+      <p class="text-gray-400">{{ record.record_type }} • {{ record.date|date:"F j, Y" }}</p>
+    </div>
+
+    <form method="post" action="{% url 'records:share_record_link' record.id %}" id="shareForm">
+      {% csrf_token %}
+      
+      <div class="mb-4">
+        <label for="access_level" class="block text-gray-300 mb-2">Access Level</label>
+        <select name="access_level" id="access_level" class="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="view">View Only</option>
+          <option value="download">View and Download</option>
+        </select>
+      </div>
+      
+      <div class="mb-4">
+        <label for="expiration_days" class="block text-gray-300 mb-2">Link Expiration</label>
+        <select name="expiration_days" id="expiration_days" class="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="1">1 day</option>
+          <option value="7" selected>7 days</option>
+          <option value="14">14 days</option>
+          <option value="30">30 days</option>
+        </select>
+      </div>
+
+      <div class="mb-5">
+        <label for="shared_with_emails" class="block text-gray-300 mb-2">Share with (Email Addresses)</label>
+        <textarea
+          name="shared_with_emails"
+          id="shared_with_emails"
+          rows="3"
+          placeholder="Enter email addresses, separated by commas"
+          class="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        ></textarea>
+        <p class="text-sm text-gray-400 mt-1">Recipients will receive an email notification with access link</p>
+      </div>
+
+      <div class="mb-6 flex items-center">
+        <input
+          type="checkbox"
+          name="require_email_validation"
+          id="require_email_validation"
+          class="mr-2 rounded bg-gray-700 border-gray-600 text-blue-500 focus:ring-blue-500"
+        >
+        <label for="require_email_validation" class="text-gray-300">Only allow access to specified emails</label>
+      </div>
+      
+      <div class="flex justify-end space-x-4">
+        <a href="#" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-gray-200 rounded-md transition">Cancel</a>
+        <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition">Generate Share Link</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if request.headers.request == 'XMLHttpRequest' %}
+<script>
+  document.getElementById('shareForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    fetch(this.action, {
+      method: 'POST',
+      body: new FormData(this),
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        // Signal to parent window that sharing was successful
+        window.parent.postMessage({
+          type: 'shareSuccess',
+          url: data.share_url,
+          expiresAt: data.expires_at
+        }, '*');
+      }
+    });
+  });
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}MedChain - Blockchain Medical Records{% endblock %}
+
+{% block content %}
+<div class="row align-items-center g-5 py-5">
+    <div class="col-lg-6">
+        <h1 class="display-5 fw-bold lh-1 mb-3">Secure Your Medical Records with Blockchain Technology</h1>
+        <p class="lead">MedChain gives you full control of your medical data while ensuring its security, integrity, and privacy through advanced blockchain technology.</p>
+        <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+            {% if not user.is_authenticated %}
+                <a href="{% url 'register' %}" class="btn btn-primary btn-lg px-4 me-md-2">Get Started</a>
+                <a href="{% url 'about' %}" class="btn btn-outline-secondary btn-lg px-4">Learn More</a>
+            {% else %}
+                {% if user.role == 'PATIENT' %}
+                    <a href="{% url 'patient_dashboard' %}" class="btn btn-primary btn-lg px-4 me-md-2">Go to Dashboard</a>
+                {% elif user.role == 'DOCTOR' %}
+                    <a href="{% url 'doctor_dashboard' %}" class="btn btn-primary btn-lg px-4 me-md-2">Go to Dashboard</a>
+                {% elif user.role == 'INSURANCE' %}
+                    <a href="{% url 'insurance_dashboard' %}" class="btn btn-primary btn-lg px-4 me-md-2">Go to Dashboard</a>
+                {% endif %}
+                <a href="{% url 'about' %}" class="btn btn-outline-secondary btn-lg px-4">Learn More</a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <img src="{% static 'images/healthcare-blockchain.svg' %}" class="d-block mx-lg-auto img-fluid" alt="Healthcare Blockchain" width="700" height="500">
+    </div>
+</div>
+
+<div class="row g-4 py-5">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="feature-icon d-inline-flex align-items-center justify-content-center text-bg-primary bg-gradient fs-2 mb-3 p-3 rounded-3">
+                    <i class="bi bi-shield-lock"></i>
+                </div>
+                <h3 class="fs-2">Security</h3>
+                <p>Your medical records are encrypted and stored securely on the blockchain, protected by cutting-edge cryptographic technology.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="feature-icon d-inline-flex align-items-center justify-content-center text-bg-primary bg-gradient fs-2 mb-3 p-3 rounded-3">
+                    <i class="bi bi-person-badge"></i>
+                </div>
+                <h3 class="fs-2">Control</h3>
+                <p>You decide who can access your records. Grant or revoke access to healthcare providers and insurance companies with a few clicks.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="feature-icon d-inline-flex align-items-center justify-content-center text-bg-primary bg-gradient fs-2 mb-3 p-3 rounded-3">
+                    <i class="bi bi-laptop-medical"></i>
+                </div>
+                <h3 class="fs-2">Accessibility</h3>
+                <p>Access your complete medical history anytime, anywhere. Share with healthcare providers instantly during emergencies.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row py-5">
+    <div class="col-12 text-center">
+        <h2 class="mb-4">How It Works</h2>
+    </div>
+    <div class="col-md-3">
+        <div class="text-center mb-4">
+            <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 50px; height: 50px;">1</div>
+            <h5>Upload Records</h5>
+            <p>Securely upload your medical records to the blockchain</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="text-center mb-4">
+            <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 50px; height: 50px;">2</div>
+            <h5>Manage Access</h5>
+            <p>Control who can view your records and for how long</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="text-center mb-4">
+            <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 50px; height: 50px;">3</div>
+            <h5>Share Securely</h5>
+            <p>Share with healthcare providers and insurance companies</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="text-center mb-4">
+            <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 50px; height: 50px;">4</div>
+            <h5>Track Activity</h5>
+            <p>Monitor all access activity with blockchain verification</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

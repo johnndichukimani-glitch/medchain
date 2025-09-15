@@ -1,0 +1,274 @@
+{% extends 'landing/base.html' %}
+{% load static %}
+{% block head %}
+   Features
+{% endblock head %}
+
+{% block description %}
+   
+                MediChain provides secure, transparent, and efficient healthcare data management through cutting-edge blockchain technology.
+    
+{% endblock description %}
+   
+
+{% block content %}
+    <!-- Features Section -->
+    <section id="features" class="feature-section px-4 sm:px-6 lg:px-8">
+        <div class="container mx-auto">
+           
+
+            <div class="feature-grid">
+                <!-- Feature 1 -->
+                <div class="feature-card fade-in" style="animation-delay: 0.1s;">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-white">Secure Data Storage</h3>
+                    <p class="text-gray-300">
+                        Patient records are encrypted and stored on a distributed ledger, ensuring data integrity and protection against unauthorized access or tampering.
+                    </p>
+                    <ul class="mt-4 text-gray-300 space-y-2">
+                        <li><i class="fas fa-check text-indigo-400 mr-2"></i> End-to-end encryption</li>
+                        <li><i class="fas fa-check text-indigo-400 mr-2"></i> Immutable record keeping</li>
+                        <li><i class="fas fa-check text-indigo-400 mr-2"></i> HIPAA compliant storage</li>
+                    </ul>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="feature-card fade-in" style="animation-delay: 0.2s;">
+                    <div class="feature-icon">
+                        <i class="fas fa-key text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-white">Patient-Controlled Access</h3>
+                    <p class="text-gray-300">
+                        Patients maintain control over their medical data, granting and revoking access to healthcare providers through smart contracts and digital signatures.
+                    </p>
+                    <ul class="mt-4 text-gray-300 space-y-2">
+                        <li><i class="fas fa-check text-indigo-400 mr-2"></i> Granular permission settings</li>
+                        <li><i class="fas fa-check text-indigo-400 mr-2"></i> Time-based access controls</li>
+                        <li><i class="fas fa-check text-indigo-400 mr-2"></i> Transparent access logs</li>
+                    </ul>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="feature-card fade-in" style="animation-delay: 0.3s;">
+                    <div class="feature-icon">
+                        <i class="fas fa-exchange-alt text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-white">Interoperability Solution</h3>
+                    <p class="text-gray-300">
+                        Break down silos between healthcare systems with our blockchain-based interoperability framework, allowing seamless data exchange across institutions.
+                    </p>
+                    <ul class="mt-4 text-gray-300 space-y-2">
+                        <li><i class="fas fa-check text-indigo-400 mr-2"></i> FHIR compatibility</li>
+                        <li><i class="fas fa-check text-indigo-400 mr-2"></i> HL7 integration</li>
+                        <li><i class="fas fa-check text-indigo-400 mr-2"></i> Cross-institutional sharing</li>
+                    </ul>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="feature-card fade-in" style="animation-delay: 0.4s;">
+                    <div class="feature-icon">
+                        <i class="fas fa-history text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-white">Complete Audit Trail</h3>
+                    <p class="text-gray-300">
+                        Every interaction with patient data is recorded on the blockchain, creating an immutable audit trail for regulatory compliance and enhanced accountability.
+                    </p>
+                    <ul class="mt-4 text-gray-300 space-y-2">
+                        <li><i class="fas fa-check text-indigo-400 mr-2"></i> Chronological data history</li>
+                        <li><i class="fas fa-check text-indigo-400 mr-2"></i> Tamper-proof logging</li>
+                        <li><i class="fas fa-check text-indigo-400 mr-2"></i> Automated compliance reports</li>
+                    </ul>
+                </div>
+
+                <!-- Feature 5 -->
+                <div class="feature-card fade-in" style="animation-delay: 0.5s;">
+                    <div class="feature-icon">
+                        <i class="fas fa-file-contract text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-white">Smart Contracts</h3>
+                    <p class="text-gray-300">
+                        Automate healthcare processes with blockchain-based smart contracts, from insurance claims processing to clinical trial management.
+                    </p>
+                    <ul class="mt-4 text-gray-300 space-y-2">
+                        <li><i class="fas fa-check text-indigo-400 mr-2"></i> Automated claims processing</li>
+                        <li><i class="fas fa-check text-indigo-400 mr-2"></i> Consent management</li>
+                        <li><i class="fas fa-check text-indigo-400 mr-2"></i> Supply chain verification</li>
+                    </ul>
+                </div>
+
+                <!-- Feature 6 -->
+                <div class="feature-card fade-in" style="animation-delay: 0.6s;">
+                    <div class="feature-icon">
+                        <i class="fas fa-mobile-alt text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-white">Mobile Health Integration</h3>
+                    <p class="text-gray-300">
+                        Securely connect wearables and health monitoring devices to the blockchain, ensuring data integrity from the point of collection.
+                    </p>
+                    <ul class="mt-4 text-gray-300 space-y-2">
+                        <li><i class="fas fa-check text-indigo-400 mr-2"></i> Wearable device support</li>
+                        <li><i class="fas fa-check text-indigo-400 mr-2"></i> Real-time data validation</li>
+                        <li><i class="fas fa-check text-indigo-400 mr-2"></i> Patient-centered alerts</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="py-16 px-4 sm:px-6 lg:px-8">
+        <div class="container mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold mb-4">
+                    <span class="gradient-text">How MediChain Works</span>
+                </h2>
+                <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                    Our blockchain solution simplifies healthcare data management while enhancing security and privacy.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Step 1 -->
+                <div class="text-center fade-in" style="animation-delay: 0.1s;">
+                    <div class="bg-indigo-500/10 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-6 border border-indigo-500/30">
+                        <span class="text-2xl font-bold text-indigo-400">1</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-white">Data Encryption</h3>
+                    <p class="text-gray-300">
+                        Healthcare data is securely encrypted and tokenized before being stored on the blockchain network.
+                    </p>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="text-center fade-in" style="animation-delay: 0.2s;">
+                    <div class="bg-indigo-500/10 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-6 border border-indigo-500/30">
+                        <span class="text-2xl font-bold text-indigo-400">2</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-white">Distributed Storage</h3>
+                    <p class="text-gray-300">
+                        Information is distributed across a network of nodes, eliminating single points of failure and enhancing data resilience.
+                    </p>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="text-center fade-in" style="animation-delay: 0.3s;">
+                    <div class="bg-indigo-500/10 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-6 border border-indigo-500/30">
+                        <span class="text-2xl font-bold text-indigo-400">3</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-white">Authorized Access</h3>
+                    <p class="text-gray-300">
+                        Smart contracts ensure that only authorized parties can access specific data, with all access events permanently recorded.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Use Cases Section -->
+    <section class="py-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#0f172a] to-[#1e293b]">
+        <div class="container mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold mb-4">
+                    <span class="gradient-text">Industry Use Cases</span>
+                </h2>
+                <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                    Discover how MediChain is transforming healthcare data management across different sectors.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Use Case 1 -->
+                <div class="bg-indigo-900/20 rounded-xl p-6 border border-indigo-500/20 fade-in" style="animation-delay: 0.1s;">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-lg p-3 mr-4">
+                            <i class="fas fa-hospital text-white text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white">Hospital Networks</h3>
+                    </div>
+                    <p class="text-gray-300 mb-4">
+                        Enable secure patient data sharing across multiple facilities while maintaining regulatory compliance and improving care coordination.
+                    </p>
+                    <ul class="text-gray-300 space-y-2">
+                        <li><i class="fas fa-check-circle text-indigo-400 mr-2"></i> Electronic health record integration</li>
+                        <li><i class="fas fa-check-circle text-indigo-400 mr-2"></i> Credential verification</li>
+                        <li><i class="fas fa-check-circle text-indigo-400 mr-2"></i> Resource optimization</li>
+                    </ul>
+                </div>
+
+                <!-- Use Case 2 -->
+                <div class="bg-indigo-900/20 rounded-xl p-6 border border-indigo-500/20 fade-in" style="animation-delay: 0.2s;">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-lg p-3 mr-4">
+                            <i class="fas fa-flask text-white text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white">Clinical Research</h3>
+                    </div>
+                    <p class="text-gray-300 mb-4">
+                        Streamline clinical trials with verifiable patient consent, immutable data collection, and improved participant recruitment processes.
+                    </p>
+                    <ul class="text-gray-300 space-y-2">
+                        <li><i class="fas fa-check-circle text-indigo-400 mr-2"></i> Trial participant matching</li>
+                        <li><i class="fas fa-check-circle text-indigo-400 mr-2"></i> Data integrity verification</li>
+                        <li><i class="fas fa-check-circle text-indigo-400 mr-2"></i> Automated consent management</li>
+                    </ul>
+                </div>
+
+                <!-- Use Case 3 -->
+                <div class="bg-indigo-900/20 rounded-xl p-6 border border-indigo-500/20 fade-in" style="animation-delay: 0.3s;">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-lg p-3 mr-4">
+                            <i class="fas fa-heartbeat text-white text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white">Insurance Providers</h3>
+                    </div>
+                    <p class="text-gray-300 mb-4">
+                        Reduce fraud, streamline claims processing, and enhance verification processes through blockchain-based smart contracts.
+                    </p>
+                    <ul class="text-gray-300 space-y-2">
+                        <li><i class="fas fa-check-circle text-indigo-400 mr-2"></i> Automated claims settlement</li>
+                        <li><i class="fas fa-check-circle text-indigo-400 mr-2"></i> Fraud detection systems</li>
+                        <li><i class="fas fa-check-circle text-indigo-400 mr-2"></i> Coverage verification</li>
+                    </ul>
+                </div>
+
+                <!-- Use Case 4 -->
+                <div class="bg-indigo-900/20 rounded-xl p-6 border border-indigo-500/20 fade-in" style="animation-delay: 0.4s;">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-lg p-3 mr-4">
+                            <i class="fas fa-pills text-white text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white">Pharmaceutical Supply Chain</h3>
+                    </div>
+                    <p class="text-gray-300 mb-4">
+                        Track medications from manufacturer to patient, ensuring authenticity and preventing counterfeit drugs from entering the supply chain.
+                    </p>
+                    <ul class="text-gray-300 space-y-2">
+                        <li><i class="fas fa-check-circle text-indigo-400 mr-2"></i> Drug provenance tracking</li>
+                        <li><i class="fas fa-check-circle text-indigo-400 mr-2"></i> Temperature monitoring</li>
+                        <li><i class="fas fa-check-circle text-indigo-400 mr-2"></i> Counterfeit prevention</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-16 px-4 sm:px-6 lg:px-8">
+        <div class="container mx-auto">
+            <div class="cta-section">
+                <h2 class="text-3xl font-bold mb-4 text-white">Ready to Transform Healthcare Data Management?</h2>
+                <p class="text-xl text-gray-300 max-w-3xl mx-auto mb-8">
+                    Join leading healthcare organizations already using MediChain to secure patient data and streamline operations.
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+                    <a href="{% url 'core:contact' %}" class="btn" style="background: rgba(99, 102, 241, 0.1); color: var(--indigo-400); border: 1px solid var(--indigo-500);">
+                        <i class="fas fa-headset mr-2"></i> Contact Sales
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+{% endblock %}

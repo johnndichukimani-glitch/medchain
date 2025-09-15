@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Medical Record Shared</title>
+</head>
+<body>
+    <h1>Medical Record Shared With You</h1>
+    <p>A medical record has been shared with you on MedChain.</p>
+
+    <p><strong>Record:</strong> {{ record.title }}</p>
+    <p><strong>Date:</strong> {{ record.date_created }}</p>
+
+    {% if expiry_date %}
+    <p><strong>This link will expire on:</strong> {{ expiry_date }}</p>
+    {% endif %}
+
+    <p>To view this record, please click the link below:</p>
+    <p><a href="{{ access_url }}">View Medical Record</a></p>
+
+    <p>Thank you for using MedChain.</p>
+</body>
+</html>

@@ -1,0 +1,293 @@
+{% extends "records/base.html" %}
+{% load static %}
+
+{% block title %}Audit Log{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6 bg-gray-900 text-gray-200">
+    <div class="mb-6">
+        <div>
+            <h2 class="text-2xl font-bold text-white">Blockchain Transaction Audit Log</h2>
+            <p class="text-gray-400">Review and filter transaction history</p>
+        </div>
+    </div>
+
+    <!-- Filter Card -->
+    <div class="mb-6 bg-gray-900 rounded-lg shadow-lg overflow-hidden">
+
+        <div class="p-4">
+            <form method="GET" action="{% url 'records:audit_log' %}" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+
+
+                <!-- Transaction Type Filter -->
+                <div>
+                    <label for="action_type" class="block text-sm font-medium text-gray-300 mb-1">Transaction Type</label>
+                    <select class="w-full bg-gray-800  rounded-md p-2 text-white focus:ring-blue-500 focus:border-blue-500" id="action_type" name="action_type">
+                        <option value="" {% if not action_type %}selected{% endif %}>All Types</option>
+                        {% for type_code, type_name in transaction_types %}
+                            <option value="{{ type_code }}" {% if action_type == type_code %}selected{% endif %}>{{ type_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Date Range Filters -->
+                <div>
+                    <label for="date_from" class="block text-sm font-medium text-gray-300 mb-1">From Date</label>
+                    <input type="date" class="w-full bg-gray-800  rounded-md p-2 text-white focus:ring-blue-500 focus:border-blue-500" id="date_from" name="date_from"
+                           value="{% if date_from %}{{ date_from|date:'Y-m-d' }}{% endif %}">
+                </div>
+
+                <div>
+                    <label for="date_to" class="block text-sm font-medium text-gray-300 mb-1">To Date</label>
+                    <input type="date" class="w-full bg-gray-800  rounded-md p-2 text-white focus:ring-blue-500 focus:border-blue-500" id="date_to" name="date_to"
+                           value="{% if date_to %}{{ date_to|date:'Y-m-d' }}{% endif %}">
+                </div>
+
+                <!-- Filter Buttons -->
+                <div class="col-span-1 md:col-span-4 flex justify-end">
+                    <a href="{% url 'records:audit_log' %}" class="px-4 py-2 mr-2 rounded-md bg-gray-600 text-white hover:bg-gray-500 transition">Clear Filters</a>
+                    <button type="submit" class="px-4 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-500 transition">Apply Filters</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results Card -->
+    <div class="bg-gray-900 rounded-lg shadow-lg overflow-hidden">
+        <div class=" px-4 py-3 flex justify-between items-center">
+            <h5 class="font-semibold text-lg text-white m-0">Transaction Records</h5>
+            <span class="px-2 py-1 rounded bg-indigo-800 text-white text-sm">{{ transactions.count }} transactions</span>
+        </div>
+
+        <div class="p-0">
+            {% if transactions %}
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-800 text-white">
+                            <tr>
+
+                                <th class="px-4 py-3 text-left">Timestamp</th>
+                                <th class="px-4 py-3 text-left">Type</th>
+                                <th class="px-4 py-3 text-left">From Address</th>
+                                <th class="px-4 py-3 text-left">To Address</th>
+                                <th class="px-4 py-3 text-left">Amount</th>
+                                <th class="px-4 py-3 text-left">Status</th>
+                                <th class="px-4 py-3 text-left">Hash</th>
+                                <th class="px-4 py-3 text-left">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-700">
+                            {% for tx in transactions %}
+                                <tr class="hover:bg-gray-700">
+                                 
+                                    <td class="px-4 py-3">{{ tx.timestamp|date:"Y-m-d H:i:s" }}</td>
+                                    <td class="px-4 py-3">
+                                        {% for type_code, type_name in transaction_types %}
+                                            {% if tx.transaction_type == type_code %}
+                                                <span class="inline-flex px-2 py-1 text-xs rounded
+                                                    {% if type_code == 'DEPOSIT' %}bg-green-600 text-white
+                                                    {% elif type_code == 'WITHDRAWAL' %}bg-red-600 text-white
+                                                    {% elif type_code == 'TRANSFER' %}bg-blue-600 text-white
+                                                    {% else %}bg-gray-600 text-white{% endif %}">
+                                                    {{ type_name }}
+                                                </span>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </td>
+                                    <td class="px-4 py-3 truncate max-w-[150px]">{{ tx.from_address }}</td>
+                                    <td class="px-4 py-3 truncate max-w-[150px]">{{ tx.to_address }}</td>
+                                    <td class="px-4 py-3">{{ tx.amount }} {{ tx.currency }}</td>
+                                    <td class="px-4 py-3">
+                                        {% if tx.status == 'CONFIRMED' %}
+                                            <span class="inline-flex px-2 py-1 text-xs rounded bg-green-600 text-white">Confirmed</span>
+                                        {% elif tx.status == 'PENDING' %}
+                                            <span class="inline-flex px-2 py-1 text-xs rounded bg-yellow-500 text-black">Pending</span>
+                                        {% elif tx.status == 'FAILED' %}
+                                            <span class="inline-flex px-2 py-1 text-xs rounded bg-red-600 text-white">Failed</span>
+                                        {% else %}
+                                            <span class="inline-flex px-2 py-1 text-xs rounded bg-gray-600 text-white">{{ tx.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="px-4 py-3 truncate max-w-[150px]">
+                                        <p class="text-blue-400 hover:text-blue-300">
+                                            {{ tx.tx_hash }}
+                                            <i class="bi bi-box-arrow-up-right text-sm ml-1"></i>
+                                        </p>
+                                    </td>
+                                    <td class="px-4 py-3">
+                                        <button class="px-3 py-1 text-sm border border-blue-500 text-teal-400 rounded-md hover:bg-teal-700 hover:text-white transition"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#txDetailModal{{ tx.id }}">
+                                            Details
+                                        </button>
+                                    </td>
+                                </tr>
+
+                                <!-- Transaction Detail Modal -->
+                                <div class="modal fade" id="txDetailModal{{ tx.id }}" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog modal-lg">
+                                        <div class="modal-content bg-gray-800 text-white">
+                                            <div class="modal-header border-b border-gray-700">
+                                                <h5 class="modal-title text-lg font-semibold">Transaction Details</h5>
+                                                <button type="button" class="btn-close text-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                    <div class="mb-3">
+                                                        <label class="block text-sm font-medium text-gray-300 mb-1">Transaction ID</label>
+                                                        <p>{{ tx.id }}</p>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="block text-sm font-medium text-gray-300 mb-1">Timestamp</label>
+                                                        <p>{{ tx.timestamp|date:"Y-m-d H:i:s" }}</p>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="block text-sm font-medium text-gray-300 mb-1">Transaction Type</label>
+                                                        <p>
+                                                            {% for type_code, type_name in transaction_types %}
+                                                                {% if tx.transaction_type == type_code %}{{ type_name }}{% endif %}
+                                                            {% endfor %}
+                                                        </p>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="block text-sm font-medium text-gray-300 mb-1">Status</label>
+                                                        <p>{{ tx.status }}</p>
+                                                    </div>
+                                                    <div class="col-span-1 md:col-span-2 mb-3">
+                                                        <label class="block text-sm font-medium text-gray-300 mb-1">From Address</label>
+                                                        <p class="break-all">{{ tx.from_address }}</p>
+                                                    </div>
+                                                    <div class="col-span-1 md:col-span-2 mb-3">
+                                                        <label class="block text-sm font-medium text-gray-300 mb-1">To Address</label>
+                                                        <p class="break-all">{{ tx.to_address }}</p>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="block text-sm font-medium text-gray-300 mb-1">Amount</label>
+                                                        <p>{{ tx.amount }} {{ tx.currency }}</p>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="block text-sm font-medium text-gray-300 mb-1">Gas Fee</label>
+                                                        <p>{{ tx.gas_fee|default:"N/A" }}</p>
+                                                    </div>
+                                                    <div class="col-span-1 md:col-span-2 mb-3">
+                                                        <label class="block text-sm font-medium text-gray-300 mb-1">Transaction Hash</label>
+                                                        <p class="break-all">
+                                                            <a href="https://etherscan.io/tx/{{ tx.transaction_hash }}" target="_blank" class="text-blue-400 hover:text-blue-300">
+                                                                {{ tx.tx_hash }}
+                                                                <i class="bi bi-box-arrow-up-right"></i>
+                                                            </a>
+                                                        </p>
+                                                    </div>
+                                                    <div class="col-span-1 md:col-span-2">
+                                                        <label class="block text-sm font-medium text-gray-300 mb-1">Notes</label>
+                                                        <p>{{ tx.notes|default:"No additional notes" }}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer border-t border-gray-700">
+                                                <button type="button" class="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-500 transition" data-bs-dismiss="modal">Close</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="p-4 text-center">
+                    <p class="text-gray-400">No transactions found matching your criteria</p>
+                </div>
+            {% endif %}
+        </div>
+
+        {% if transactions.has_other_pages %}
+        <div class="bg-gray-700 p-3">
+            <nav aria-label="Transaction pagination">
+                <ul class="flex justify-center items-center space-x-1">
+                    {% if transactions.has_previous %}
+                        <li>
+                            <a class="px-3 py-2 bg-gray-800 text-gray-300 rounded-md hover:bg-gray-600 transition" href="?{% if user_id %}user_id={{ user_id }}&{% endif %}{% if action_type %}action_type={{ action_type }}&{% endif %}{% if date_from %}date_from={{ date_from|date:'Y-m-d' }}&{% endif %}{% if date_to %}date_to={{ date_to|date:'Y-m-d' }}&{% endif %}page=1">First</a>
+                        </li>
+                        <li>
+                            <a class="px-3 py-2 bg-gray-800 text-gray-300 rounded-md hover:bg-gray-600 transition" href="?{% if user_id %}user_id={{ user_id }}&{% endif %}{% if action_type %}action_type={{ action_type }}&{% endif %}{% if date_from %}date_from={{ date_from|date:'Y-m-d' }}&{% endif %}{% if date_to %}date_to={{ date_to|date:'Y-m-d' }}&{% endif %}page={{ transactions.previous_page_number }}">Previous</a>
+                        </li>
+                    {% else %}
+                        <li>
+                            <span class="px-3 py-2 bg-gray-800 text-gray-500 rounded-md cursor-not-allowed">First</span>
+                        </li>
+                        <li>
+                            <span class="px-3 py-2 bg-gray-800 text-gray-500 rounded-md cursor-not-allowed">Previous</span>
+                        </li>
+                    {% endif %}
+
+                    {% for i in transactions.paginator.page_range %}
+                        {% if transactions.number == i %}
+                            <li>
+                                <span class="px-3 py-2 bg-blue-600 text-white rounded-md">{{ i }}</span>
+                            </li>
+                        {% elif i > transactions.number|add:'-3' and i < transactions.number|add:'3' %}
+                            <li>
+                                <a class="px-3 py-2 bg-gray-800 text-gray-300 rounded-md hover:bg-gray-600 transition" href="?{% if user_id %}user_id={{ user_id }}&{% endif %}{% if action_type %}action_type={{ action_type }}&{% endif %}{% if date_from %}date_from={{ date_from|date:'Y-m-d' }}&{% endif %}{% if date_to %}date_to={{ date_to|date:'Y-m-d' }}&{% endif %}page={{ i }}">{{ i }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if transactions.has_next %}
+                        <li>
+                            <a class="px-3 py-2 bg-gray-800 text-gray-300 rounded-md hover:bg-gray-600 transition" href="?{% if user_id %}user_id={{ user_id }}&{% endif %}{% if action_type %}action_type={{ action_type }}&{% endif %}{% if date_from %}date_from={{ date_from|date:'Y-m-d' }}&{% endif %}{% if date_to %}date_to={{ date_to|date:'Y-m-d' }}&{% endif %}page={{ transactions.next_page_number }}">Next</a>
+                        </li>
+                        <li>
+                            <a class="px-3 py-2 bg-gray-800 text-gray-300 rounded-md hover:bg-gray-600 transition" href="?{% if user_id %}user_id={{ user_id }}&{% endif %}{% if action_type %}action_type={{ action_type }}&{% endif %}{% if date_from %}date_from={{ date_from|date:'Y-m-d' }}&{% endif %}{% if date_to %}date_to={{ date_to|date:'Y-m-d' }}&{% endif %}page={{ transactions.paginator.num_pages }}">Last</a>
+                        </li>
+                    {% else %}
+                        <li>
+                            <span class="px-3 py-2 bg-gray-800 text-gray-500 rounded-md cursor-not-allowed">Next</span>
+                        </li>
+                        <li>
+                            <span class="px-3 py-2 bg-gray-800 text-gray-500 rounded-md cursor-not-allowed">Last</span>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Export Options -->
+    <div class="flex justify-end mt-4">
+        <div class="relative inline-block text-left">
+            <button class="px-4 py-2 bg-gray-700 text-white rounded-md hover:bg-gray-600 transition flex items-center" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-download mr-2"></i> Export
+            </button>
+            <ul class="dropdown-menu bg-gray-800 text-white rounded-md shadow-lg mt-1 py-1" aria-labelledby="exportDropdown">
+                <li><a class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-700" href="{% url 'records:export_audit_log' %}?format=csv{% if user_id %}&user_id={{ user_id }}{% endif %}{% if action_type %}&action_type={{ action_type }}{% endif %}{% if date_from %}&date_from={{ date_from|date:'Y-m-d' }}{% endif %}{% if date_to %}&date_to={{ date_to|date:'Y-m-d' }}{% endif %}">CSV</a></li>
+                <li><a class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-700" href="{% url 'records:export_audit_log' %}?format=xlsx{% if user_id %}&user_id={{ user_id }}{% endif %}{% if action_type %}&action_type={{ action_type }}{% endif %}{% if date_from %}&date_from={{ date_from|date:'Y-m-d' }}{% endif %}{% if date_to %}&date_to={{ date_to|date:'Y-m-d' }}{% endif %}">Excel (XLSX)</a></li>
+                <li><a class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-700" href="{% url 'records:export_audit_log' %}?format=pdf{% if user_id %}&user_id={{ user_id }}{% endif %}{% if action_type %}&action_type={{ action_type }}{% endif %}{% if date_from %}&date_from={{ date_from|date:'Y-m-d' }}{% endif %}{% if date_to %}&date_to={{ date_to|date:'Y-m-d' }}{% endif %}">PDF</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Enable tooltips
+        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+
+        // Auto-hide flash messages after 5 seconds
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.alert:not(.alert-permanent)');
+            alerts.forEach(function(alert) {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+    });
+</script>
+{% endblock %}
+
+{% endblock %}

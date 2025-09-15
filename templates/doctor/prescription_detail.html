@@ -1,0 +1,112 @@
+{% extends "records/base.html" %}
+{% load static %}
+
+{% block title %}Prescription Details{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 bg-gray-900 min-h-screen">
+    <div>
+        <a href="{% url 'doctor:prescriptions' %}" class="btn bg-gray-800 hover:bg-gray-700 text-white mb-4">
+            <i class="fas fa-arrow-left mr-2"></i>
+            Back to Prescriptions
+        </a>
+    </div>
+    <div class="bg-gray-800 rounded-xl shadow-lg overflow-hidden">
+        <div class="p-6 space-y-6">
+            <div class="flex justify-between items-center">
+                <h1 class="text-xl font-bold text-gray-50">Prescription Details</h1>
+                <div class="flex items-center space-x-2">
+                    {% if prescription.prescription_status %}
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold
+                            {% if prescription.prescription_status == 'ACTIVE' %}
+                                bg-green-600 text-green-50
+                            {% elif prescription.prescription_status == 'EXPIRED' %}
+                                bg-red-600 text-red-50
+                            {% elif prescription.prescription_status == 'PENDING' %}
+                                bg-yellow-600 text-yellow-50
+                            {% else %}
+                                bg-gray-700 text-gray-50
+                            {% endif %}
+                        ">
+                            {{ prescription.get_prescription_status_display }}
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-gray-800 p-4 rounded-lg ">
+                    <h2 class="text-lg font-semibold text-violet-400 mb-4">Information</h2>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-400 font-medium">Medication</span>
+                            <p class="text-gray-50 font-semibold">{{ prescription.medication }}</p>
+                        </div>
+                        <hr class="border-gray-700">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-400 font-medium">Dosage</span>
+                            <p class="text-gray-50 font-semibold">{{ prescription.dosage }}</p>
+                        </div>
+                        <hr class="border-gray-700">
+                        <div>
+                            <span class="text-gray-400 font-medium block mb-2">Instructions</span>
+                            <p class="text-gray-50 bg-gray-700 p-3 rounded-lg">
+                                {{ prescription.instructions }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-800 p-4 rounded-lg ">
+                    <h2 class="text-lg font-semibold text-violet-400 mb-4">Additional Details</h2>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-400 font-medium">Prescribed Date</span>
+                            <p class="text-gray-50 font-semibold">
+                                {{ prescription.prescribed_date|date:"F d, Y" }}
+                            </p>
+                        </div>
+                        <hr class="border-gray-700">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-400 font-medium">Refills Remaining</span>
+                            <p class="text-gray-50 font-semibold">
+                                {{ prescription.refills_remaining }}
+                            </p>
+                        </div>
+                        <hr class="border-gray-700">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-400 font-medium">Uploaded By</span>
+                            <p class="text-gray-50 font-semibold">
+                                {{ doctor.get_full_name }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if request.user.role == 'PATIENT' and prescription.can_be_refilled %}
+            <div class="mt-6 flex justify-center">
+                <a href="{% url 'patient:request_refill' prescription.id %}"
+                   class="w-full md:w-auto text-center bg-blue-600 hover:bg-blue-700 text-gray-50 font-bold py-3 px-6 rounded-full transition-colors duration-300 ease-in-out shadow-md hover:shadow-lg">
+                    Request Refill
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if prescription.file %}
+    <div class="mt-6 bg-gray-800 rounded-xl shadow-lg p-6">
+        <h2 class="text-lg font-semibold text-gray-50 mb-4">Attached Document</h2>
+        <div class="flex items-center space-x-4 p-4 rounded-lg">
+            <i class="{{ prescription.get_icon_info.icon }} text-3xl {{ prescription.get_icon_info.color }}"></i>
+            <a href="{% url 'records:download_record' prescription.id %}"
+               target="_blank"
+               class="text-blue-400 hover:underline font-medium">
+                Download Prescription Document
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

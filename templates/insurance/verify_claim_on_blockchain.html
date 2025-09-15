@@ -1,0 +1,118 @@
+{% extends 'records/base.html' %}
+
+{% block title %}Verify Blockchain Record{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Verify Blockchain Record</h2>
+        <a href="#" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Claim
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Blockchain Verification for Claim #{{ claim.id }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert {% if verification.is_valid %}alert-success{% else %}alert-danger{% endif %} mb-4">
+                        <div class="d-flex align-items-center">
+                            {% if verification.is_valid %}
+                            <i class="fas fa-check-circle fa-2x me-3"></i>
+                            <div>
+                                <h5 class="alert-heading mb-1">Verification Successful</h5>
+                                <p class="mb-0">This claim record has been verified on the blockchain and has not been tampered with.</p>
+                            </div>
+                            {% else %}
+                            <i class="fas fa-exclamation-triangle fa-2x me-3"></i>
+                            <div>
+                                <h5 class="alert-heading mb-1">Verification Failed</h5>
+                                <p class="mb-0">This claim record could not be verified on the blockchain. The data may have been tampered with.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6>Transaction Details</h6>
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <div class="row mb-2">
+                                    <div class="col-md-4 text-muted">Transaction Hash:</div>
+                                    <div class="col-md-8">
+                                        <code class="text-break">{{ claim.blockchain_tx }}</code>
+                                        <a href="{{ transaction_url }}" target="_blank" class="ms-2 btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-external-link-alt"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-md-4 text-muted">Block Number:</div>
+                                    <div class="col-md-8">{{ verification.block_number }}</div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-md-4 text-muted">Timestamp:</div>
+                                    <div class="col-md-8">{{ verification.timestamp }}</div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-md-4 text-muted">Patient Address:</div>
+                                    <div class="col-md-8"><code>{{ verification.patient_address }}</code></div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-md-4 text-muted">Insurance Address:</div>
+                                    <div class="col-md-8"><code>{{ verification.insurance_address }}</code></div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-md-4 text-muted">Decision:</div>
+                                    <div class="col-md-8">
+                                        {% if verification.is_approved %}
+                                        <span class="badge bg-success">Approved</span>
+                                        {% else %}
+                                        <span class="badge bg-danger">Rejected</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6>Claim Information</h6>
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <div class="row mb-2">
+                                    <div class="col-md-4 text-muted">Claim ID:</div>
+                                    <div class="col-md-8">{{ claim.id }}</div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-md-4 text-muted">Amount:</div>
+                                    <div class="col-md-8">${{ claim.amount }}</div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-md-4 text-muted">Patient:</div>
+                                    <div class="col-md-8">{{ claim.patient.get_full_name }}</div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-md-4 text-muted">Insurance Provider:</div>
+                                    <div class="col-md-8">{{ claim.insurance_provider.get_full_name }}</div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-md-4 text-muted">Date Processed:</div>
+                                    <div class="col-md-8">{{ claim.processed_at|date:"F d, Y H:i" }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i> Blockchain verification provides an immutable record of claim processing. This record cannot be altered or deleted.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "records/base.html" %}
+{% load tailwind_filters %}
+{% load crispy_forms_tags %}
+
+{% block title %}Upload Patient Record{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-900 text-gray-100 p-6">
+    <div class="max-w-4xl mx-auto">
+
+        <div class="mb-4">
+             <a href="{% url 'accounts:patient_profile' patient_id=patient.id %}"
+                           class="bg-gray-700 text-gray-100 px-4 py-2 rounded-md hover:bg-gray-600 transition duration-300">
+                 <i class="fas fa-arrow-left mr-2"></i> Back to Patient Records
+             </a>
+        </div>
+        <div class="bg-gray-800 rounded-lg shadow-lg overflow-hidden">
+            <!-- Card Header -->
+            <div class="bg-teal-600/30 p-6">
+                <h4 class="text-xl font-semibold">
+                    <i class="fas fa-file-medical mr-2"></i>
+                    Upload Medical Record for {{ patient.get_full_name }}
+                </h4>
+            </div>
+
+                <!-- Upload Form -->
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="">
+                        <!-- Left Column -->
+                        <div class="p-4">
+                            {{ form.title|as_crispy_field }}
+                            {{ form.record_type|as_crispy_field }}
+                            {{ form.description|as_crispy_field }}
+                            {{ form.file|as_crispy_field }}
+                        </div>
+                    </div>
+
+                    <!-- Prescription-Specific Fields -->
+                    <div id="prescription-fields" class=" p-4 rounded-md mt-6" style="display:none">
+                        <h5 class="text-lg font-semibold mb-3">Prescription Details</h5>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {{ form.medication|as_crispy_field }}
+                            {{ form.dosage|as_crispy_field }}
+                            {{ form.instructions|as_crispy_field }}
+                            {{ form.refills_remaining|as_crispy_field }}
+                        </div>
+                    </div>
+
+                    <!-- Warning Alert -->
+                    <div class="bg-yellow-700/30 p-4 rounded-lg mt-6 text-sm text-yellow-200">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>
+                        This record will be permanently associated with <strong>{{ patient.get_full_name }}</strong>
+                        and will be recorded in the blockchain with your credentials as the uploader.
+                        Files must be less than 10MB.
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="flex justify-between mt-6">
+                        <button type="submit" class="bg-blue-600 text-gray-100 px-4 py-2 rounded-md hover:bg-blue-700 transition duration-300">
+                            <i class="fas fa-upload mr-2"></i> Upload Record for {{ patient.get_full_name }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const recordTypeSelect = document.getElementById('id_record_type');
+        const prescriptionFields = document.getElementById('prescription-fields');
+
+        function togglePrescriptionFields() {
+            if (recordTypeSelect.value === 'PRESCRIPTION') {
+                prescriptionFields.style.display = 'block';
+            } else {
+                prescriptionFields.style.display = 'none';
+            }
+        }
+
+        // Initialize visibility based on current value
+        togglePrescriptionFields();
+
+        // Add event listener for change event
+        recordTypeSelect.addEventListener('change', togglePrescriptionFields);
+    });
+</script>
+{% endblock %}
+
+{% endblock %}

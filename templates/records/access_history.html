@@ -1,0 +1,112 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+{% block dashboard_main_header_title %}Access Activity Logs{% endblock %}
+
+{% block content %}
+<div class="container py-8">
+
+    <section id="logs-section" class="page-section">
+        <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+            <div class="flex justify-between items-center mb-6">
+{#                <h3 class="text-lg font-semibold">Access Activity Logs</h3>#}
+                <div class="flex space-x-2">
+                    <button id="export-logs" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-lg text-sm">
+                        <i class="fas fa-download mr-1"></i> Export
+                    </button>
+                </div>
+            </div>
+
+
+
+            <!-- Activity Logs Table -->
+            <div class="overflow-x-auto">
+                <table class="min-w-full border-collapse">
+                    <thead>
+                        <tr class="text-left bg-gray-50">
+                            <th class="px-4 py-3 text-sm font-medium text-gray-600">Date & Time</th>
+                            <th class="px-4 py-3 text-sm font-medium text-gray-600">User</th>
+                            <th class="px-4 py-3 text-sm font-medium text-gray-600">Action</th>
+                            <th class="px-4 py-3 text-sm font-medium text-gray-600">Record</th>
+                            <th class="px-4 py-3 text-sm font-medium text-gray-600">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        {% for log in access_logs %}
+                        <tr>
+                            <td class="px-4 py-3 text-sm">{{ log.timestamp|date:"M d, Y H:i A" }}</td>
+                            <td class="px-4 py-3 text-sm">
+                                {% if log.user == request.user %}
+                                    You
+                                {% else %}
+                                    {{ log.user.get_full_name }}
+                                {% endif %}
+                            </td>
+                            <td class="px-4 py-3 text-sm">{{ log.action }}</td>
+                            <td class="px-4 py-3 text-sm">{{ log.record.title }}</td>
+                            <td class="px-4 py-3 text-sm">
+                                {% if log.user == request.user %}
+                                    <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs">Owner</span>
+                                {% else %}
+                                    <span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs">Authorized</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-gray-500">No access logs found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="flex justify-between items-center mt-4">
+                <p class="text-sm text-gray-500">
+                    Showing {{ access_logs.start_index }} to {{ access_logs.end_index }} of {{ total_logs }} entries
+                </p>
+                <div class="flex space-x-2">
+                    {% if access_logs.has_previous %}
+                        <a href="?page={{ access_logs.previous_page_number }}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}"
+                           class="px-3 py-1 bg-gray-200 rounded-md text-sm">Previous</a>
+                    {% endif %}
+
+                    {% for page_num in access_logs.paginator.page_range %}
+                        {% if page_num == access_logs.number %}
+                            <span class="px-3 py-1 bg-blue-500 text-white rounded-md text-sm">{{ page_num }}</span>
+                        {% else %}
+                            <a href="?page={{ page_num }}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}"
+                               class="px-3 py-1 bg-gray-200 rounded-md text-sm">{{ page_num }}</a>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if access_logs.has_next %}
+                        <a href="?page={{ access_logs.next_page_number }}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}"
+                           class="px-3 py-1 bg-gray-200 rounded-md text-sm">Next</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Optional: Add interactivity for filter and export buttons
+    const filterBtn = document.getElementById('filter-logs');
+    const exportBtn = document.getElementById('export-logs');
+
+    filterBtn.addEventListener('click', function() {
+        // Implement filter functionality or toggle date range picker
+        console.log('Filter logs clicked');
+    });
+
+    exportBtn.addEventListener('click', function() {
+        // Implement log export functionality
+        console.log('Export logs clicked');
+    });
+});
+</script>
+{% endblock %}

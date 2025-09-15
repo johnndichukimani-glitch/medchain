@@ -1,0 +1,303 @@
+{% extends 'landing/base.html' %}
+{% load static %}
+
+{% block title %}Register - MedChain{% endblock %}
+{% block head %}Get Started!{% endblock %}
+
+{% block content %}
+<div class="container mx-auto py-8">
+    <div class="max-w-3xl mx-auto">
+        <div class="bg-gray-900 rounded-lg shadow-lg overflow-hidden">
+
+            <div class="p-6">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="{% if message.tags == 'success' %}bg-green-100 border-l-4 border-green-500 text-green-700{% elif message.tags == 'error' %}bg-red-100 border-l-4 border-red-500 text-red-700{% else %}bg-blue-100 border-l-4 border-blue-500 text-blue-700{% endif %} p-4 mb-4">
+                            <p>{{ message }}</p>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="post" id="registrationForm">
+                    {% csrf_token %}
+
+                    <div class="mb-6">
+                        <h4 class="text-lg font-medium border-b pb-2 mb-4">Account Information</h4>
+
+                        <!-- User Form Fields -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- First Name -->
+                            <div class="mb-4">
+                                <label for="id_first_name" class="block text-sm font-medium text-gray-300 mb-1">First Name</label>
+                                <input type="text" name="first_name" id="id_first_name" class="w-full px-3 py-2 bg-gray-800 text-white border border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                {% if user_form.first_name.errors %}
+                                    <p class="text-red-500 text-xs mt-1">{{ user_form.first_name.errors|join:", " }}</p>
+                                {% endif %}
+                            </div>
+
+                            <!-- Last Name -->
+                            <div class="mb-4">
+                                <label for="id_last_name" class="block text-sm font-medium text-gray-300 mb-1">Last Name</label>
+                                <input type="text" name="last_name" id="id_last_name" class="w-full px-3 py-2 bg-gray-800 text-white border border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                {% if user_form.last_name.errors %}
+                                    <p class="text-red-500 text-xs mt-1">{{ user_form.last_name.errors|join:", " }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="mb-4">
+                            <label for="id_email" class="block text-sm font-medium text-gray-300 mb-1">Email Address</label>
+                            <input type="email" name="email" id="id_email" class="w-full px-3 py-2 bg-gray-800 text-white border border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                            {% if user_form.email.errors %}
+                                <p class="text-red-500 text-xs mt-1">{{ user_form.email.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Username -->
+                        <div class="mb-4">
+                            <label for="id_username" class="block text-sm font-medium text-gray-300 mb-1">Username</label>
+                            <input type="text" name="username" id="id_username" class="w-full px-3 py-2 bg-gray-800 text-white border border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                            {% if user_form.username.errors %}
+                                <p class="text-red-500 text-xs mt-1">{{ user_form.username.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Password -->
+                            <div class="mb-4">
+                                <label for="id_password1" class="block text-sm font-medium text-gray-300 mb-1">Password</label>
+                                <input type="password" name="password1" id="id_password1" class="w-full px-3 py-2 bg-gray-800 text-white border border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                {% if user_form.password1.errors %}
+                                    <p class="text-red-500 text-xs mt-1">{{ user_form.password1.errors|join:", " }}</p>
+                                {% endif %}
+                                <p class="text-xs text-gray-400 mt-1">Your password must be at least 8 characters long.</p>
+                            </div>
+
+                            <!-- Confirm Password -->
+                            <div class="mb-4">
+                                <label for="id_password2" class="block text-sm font-medium text-gray-300 mb-1">Confirm Password</label>
+                                <input type="password" name="password2" id="id_password2" class="w-full px-3 py-2 bg-gray-800 text-white border border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                {% if user_form.password2.errors %}
+                                    <p class="text-red-500 text-xs mt-1">{{ user_form.password2.errors|join:", " }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Role Selection -->
+                        <div class="mb-4">
+                            <label for="id_role" class="block text-sm font-medium text-gray-300 mb-1">Role</label>
+                            <select name="role" id="id_role" class="w-full px-3 py-2 bg-gray-800 text-white border border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                <option value="">Select your role</option>
+                                <option value="PATIENT">Patient</option>
+                                <option value="DOCTOR">Doctor</option>
+                                <option value="INSURANCE">Insurance Provider</option>
+                            </select>
+                            {% if user_form.role.errors %}
+                                <p class="text-red-500 text-xs mt-1">{{ user_form.role.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Patient Profile Form (initially hidden) -->
+                    <div id="patient-form" class="profile-form mb-6 hidden">
+                        <h4 class="text-lg font-medium border-b pb-2 mb-4">Patient Information</h4>
+
+                        <!-- Date of Birth -->
+                        <div class="mb-4">
+                            <label for="id_date_of_birth" class="block text-sm font-medium text-gray-300 mb-1">Date of Birth</label>
+                            <input type="date" name="date_of_birth" id="id_date_of_birth" class="w-full px-3 py-2 bg-gray-800 text-white border border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" disabled>
+                            {% if patient_form.date_of_birth.errors %}
+                                <p class="text-red-500 text-xs mt-1">{{ patient_form.date_of_birth.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Gender -->
+                        <div class="mb-4">
+                            <label for="id_gender" class="block text-sm font-medium text-gray-300 mb-1">Gender</label>
+                            <select name="gender" id="id_gender" class="w-full px-3 py-2 bg-gray-800 text-white border border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" disabled>
+                                <option value="">Select gender</option>
+                                <option value="M">Male</option>
+                                <option value="F">Female</option>
+                                <option value="O">Other</option>
+                            </select>
+                            {% if patient_form.gender.errors %}
+                                <p class="text-red-500 text-xs mt-1">{{ patient_form.gender.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Blood Group -->
+                        <div class="mb-4">
+                            <label for="blood_group" class="block text-sm font-medium text-gray-300 mb-1">Gender</label>
+                            <select name="blood_group" id="blood-group" class="w-full px-3 py-2 bg-gray-800 text-white border border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" disabled>
+                                 <option value="">Select Blood Group</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                            {% if patient_form.gender.errors %}
+                                <p class="text-red-500 text-xs mt-1">{{ patient_form.gender.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Phone Number -->
+                        <div class="mb-4">
+                            <label for="emergency_contact" class="block text-sm font-medium text-gray-300 mb-1">Emergency Contact</label>
+                            <input type="tel" name="emergency_contact" id="emergency_contact" class="w-full px-3 py-2 bg-gray-800 text-white border border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" disabled>
+                            {% if patient_form.phone_number.errors %}
+                                <p class="text-red-500 text-xs mt-1">{{ patient_form.emergency_contact.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Address -->
+                        <div class="mb-4">
+                            <label for="id_address" class="block text-sm font-medium text-gray-300 mb-1">Address</label>
+                            <textarea name="address" id="id_address" rows="3" class="w-full px-3 py-2 bg-gray-800 text-white border border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" disabled></textarea>
+                            {% if patient_form.address.errors %}
+                                <p class="text-red-500 text-xs mt-1">{{ patient_form.address.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Doctor Profile Form (initially hidden) -->
+                    <div id="doctor-form" class="profile-form mb-6 hidden">
+                        <h4 class="text-lg font-medium border-b pb-2 mb-4">Doctor Information</h4>
+
+                        <!-- Specialty -->
+                        <div class="mb-4">
+                            <label for="id_specialty" class="block text-sm font-medium text-gray-300 mb-1">Specialty</label>
+                            <input type="text" name="specialty" id="id_specialty" class="w-full px-3 py-2 bg-gray-800 text-white border border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" disabled>
+                            {% if doctor_form.specialty.errors %}
+                                <p class="text-red-500 text-xs mt-1">{{ doctor_form.specialty.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+
+                        <!-- License Number -->
+                        <div class="mb-4">
+                            <label for="id_license_number" class="block text-sm font-medium text-gray-300 mb-1">License Number</label>
+                            <input type="text" name="license_number" id="id_license_number" class="w-full px-3 py-2 bg-gray-800 text-white border border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" disabled>
+                            {% if doctor_form.license_number.errors %}
+                                <p class="text-red-500 text-xs mt-1">{{ doctor_form.license_number.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Hospital/Clinic Name -->
+                        <div class="mb-4">
+                            <label for="id_hospital_name" class="block text-sm font-medium text-gray-300 mb-1">Hospital/Clinic Name</label>
+                            <input type="text" name="hospital_name" id="id_hospital_name" class="w-full px-3 py-2 bg-gray-800 text-white border border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" disabled>
+                            {% if doctor_form.hospital_name.errors %}
+                                <p class="text-red-500 text-xs mt-1">{{ doctor_form.hospital_name.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Contact Number -->
+                        <div class="mb-4">
+                            <label for="id_contact_number" class="block text-sm font-medium text-gray-300 mb-1">Contact Number</label>
+                            <input type="tel" name="contact_number" id="id_contact_number" class="w-full px-3 py-2 bg-gray-800 text-white border border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" disabled>
+                            {% if doctor_form.contact_number.errors %}
+                                <p class="text-red-500 text-xs mt-1">{{ doctor_form.contact_number.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="mb-4">
+                            <label for="years_of_experience" class="block text-sm font-medium text-gray-300 mb-1">Years Of Experience</label>
+                            <input type="number" min="0" name="years_of_experience" id="years_of_experience" class="w-full px-3 py-2 bg-gray-800 text-white border border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" disabled>
+                            {% if doctor_form.experience_of_experience.errors %}
+                                <p class="text-red-500 text-xs mt-1">{{ doctor_form.years_of_experience.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Insurance Provider Form (initially hidden) -->
+                    <div id="insurance-form" class="profile-form mb-6 hidden">
+                        <h4 class="text-lg font-medium border-b pb-2 mb-4">Insurance Provider Information</h4>
+
+                        <!-- Company Name -->
+                        <div class="mb-4">
+                            <label for="id_company_name" class="block text-sm font-medium text-gray-300 mb-1">Company Name</label>
+                            <input type="text" name="company_name" id="id_company_name" class="w-full px-3 py-2 bg-gray-800 text-white border border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" disabled>
+                            {% if insurance_form.company_name.errors %}
+                                <p class="text-red-500 text-xs mt-1">{{ insurance_form.company_name.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Policy Types -->
+                        <div class="mb-4">
+                            <label for="license_number" class="block text-sm font-medium text-gray-300 mb-1">Licence Number</label>
+                            <input name="license_number" id="license_number" rows="3" class="w-full px-3 py-2 bg-gray-800 text-white border border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                                        {% if insurance_form.license_number.errors %}
+                                <p class="text-red-500 text-xs mt-1">{{ insurance_form.license_number.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Contact Information -->
+                        <div class="mb-4">
+                            <label for="id_contact_info" class="block text-sm font-medium text-gray-300 mb-1">Contact Information</label>
+                            <input type="text" name="contact_info" id="id_contact_info" class="w-full px-3 py-2 bg-gray-800 text-white border border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" disabled>
+                            {% if insurance_form.contact_info.errors %}
+                                <p class="text-red-500 text-xs mt-1">{{ insurance_form.contact_info.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="flex justify-between mt-6">
+                        <button type="submit" class="px-6 py-2 bg-blue-600 text-white font-semibold rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            Register
+                        </button>
+                        <div class="flex items-center justify-center">
+                            <p>Already Have Account?</p>
+                            <a href="{% url 'accounts:login' %}" class="text-indigo-600 font-semibold hover:text-indigo-700">
+                            Login
+                        </a>
+                        </div>
+
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript to handle role selection and form visibility -->
+<script>
+    document.getElementById('id_role').addEventListener('change', function() {
+        const role = this.value;
+        const patientForm = document.getElementById('patient-form');
+        const doctorForm = document.getElementById('doctor-form');
+        const insuranceForm = document.getElementById('insurance-form');
+
+        // Hide all forms initially
+        patientForm.classList.add('hidden');
+        doctorForm.classList.add('hidden');
+        insuranceForm.classList.add('hidden');
+
+        // Disable all inputs initially
+        document.querySelectorAll('.profile-form input, .profile-form select, .profile-form textarea').forEach(input => {
+            input.disabled = true;
+        });
+
+        // Show and enable the selected form
+        if (role === 'PATIENT') {
+            patientForm.classList.remove('hidden');
+            document.querySelectorAll('#patient-form input, #patient-form select, #patient-form textarea').forEach(input => {
+                input.disabled = false;
+            });
+        } else if (role === 'DOCTOR') {
+            doctorForm.classList.remove('hidden');
+            document.querySelectorAll('#doctor-form input, #doctor-form select, #doctor-form textarea').forEach(input => {
+                input.disabled = false;
+            });
+        } else if (role === 'INSURANCE') {
+            insuranceForm.classList.remove('hidden');
+            document.querySelectorAll('#insurance-form input, #insurance-form select, #insurance-form textarea').forEach(input => {
+                input.disabled = false;
+            });
+        }
+    });
+</script>
+{% endblock %}

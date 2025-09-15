@@ -1,0 +1,16 @@
+Django>=4.2,<5.0
+djangorestframework>=3.14.0
+psycopg2-binary>=2.9.0
+web3>=6.0.0
+ipfshttpclient>=0.6.1
+
+
+ipfsapi~=0.4.4
+cryptography~=44.0.1
+blockchain~=1.4.4
+reportlab~=4.3.1
+python-dotenv~=1.0.0
+eth-account~=0.13.5
+XlsxWriter~=3.2.2
+python-decouple~=3.8
+requests~=2.32.0

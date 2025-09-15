@@ -1,0 +1,23 @@
+{% extends 'landing/base.html' %}
+
+{% block title %}Logged Out{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="text-center">Logged Out</h3>
+                </div>
+                <div class="card-body text-center">
+                    <p>You have been successfully logged out.</p>
+                    <p>Thank you for using our site!</p>
+                    <a href="{% url 'accounts:login' %}" class="btn btn-primary">Log in again</a>
+                    <a href="#" class="btn btn-outline-secondary mt-2">Return to Home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

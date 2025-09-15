@@ -1,0 +1,192 @@
+{% extends 'records/base.html' %}
+
+{% block title %}My Medical Records{% endblock %}
+
+{% block dashboard_main_header_title %}Medical Records{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-900 text-gray-100 ">
+
+    <!-- Main Records Card -->
+    <div class="bg-gray-800 shadow-2xl rounded-lg overflow-hidden">
+
+        <!-- Card Header -->
+        <div class="px-6 py-4 flex flex-col sm:flex-row justify-between items-center space-y-4 sm:space-y-0">
+            <h1 class="text-xl font-bold">All Records</h1>
+            <a href="{% url 'records:upload_medical_record' %}" class="flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg shadow-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
+                </svg>
+                Upload Record
+            </a>
+        </div>
+
+        <!-- Card Body -->
+        <div class="p-6">
+
+            <!-- Search and Filter Section -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <!-- Search Bar -->
+                <form method="get" class="relative">
+                    <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                    <input
+                        type="text"
+                        name="search"
+                        placeholder="Search records..."
+                        value="{{ search_term }}"
+                        class="w-full pl-10 pr-4 py-2 bg-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                    <!-- Preserve pagination params -->
+                    <input type="hidden" name="patient_page" value="{{ patient_uploaded_records.number }}">
+                    <input type="hidden" name="provider_page" value="{{ provider_uploaded_records.number }}">
+                    <input type="hidden" name="insurance_page" value="{{ insurance_uploaded_records.number }}">
+                </form>
+
+                <!-- Filter Dropdown -->
+                <form method="get" class="flex flex-col">
+                    <div class="flex space-x-2">
+                        <select name="record_type" id="record_type" class="w-full p-2 rounded-lg bg-gray-700 text-gray-300 border-gray-600">
+                            <option value="All" {% if selected_record_type == 'All' %}selected{% endif %}>All</option>
+                            {% for type, label in record_types %}
+                                <option value="{{ type }}" {% if selected_record_type == type %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition">Apply</button>
+                    </div>
+                    <!-- Preserve pagination params -->
+                    <input type="hidden" name="patient_page" value="1">
+                    <input type="hidden" name="provider_page" value="1">
+                    <input type="hidden" name="insurance_page" value="1">
+                    <input type="hidden" name="search" value="{{ search_term }}">
+                </form>
+            </div>
+
+            <!-- Records List -->
+            <div class="space-y-8">
+
+                <!-- Records Uploaded by Patient -->
+                <div>
+                    <h2 class="font-semibold text-xl text-gray-300 border-b border-gray-600 pb-2 mb-4">My Records</h2>
+                    {% if patient_uploaded_records %}
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {% for record in patient_uploaded_records %}
+                                {% include 'records/includes/record_card.html' with record=record %}
+                            {% endfor %}
+                        </div>
+                        <!-- Pagination for patient records -->
+                        {% if patient_uploaded_records.has_other_pages %}
+                            <div class="flex justify-center mt-6 space-x-2">
+                                {% if patient_uploaded_records.has_previous %}
+                                    <a href="?patient_page={{ patient_uploaded_records.previous_page_number }}&provider_page={{ provider_uploaded_records.number }}&insurance_page={{ insurance_uploaded_records.number }}&record_type={{ selected_record_type }}&search={{ search_term }}" class="px-3 py-1 bg-gray-700 rounded-md hover:bg-gray-600 transition">
+                                        &laquo; Previous
+                                    </a>
+                                {% endif %}
+
+                                {% for i in patient_uploaded_records.paginator.page_range %}
+                                    {% if patient_uploaded_records.number == i %}
+                                        <span class="px-3 py-1 bg-indigo-600 rounded-md">{{ i }}</span>
+                                    {% else %}
+                                        <a href="?patient_page={{ i }}&provider_page={{ provider_uploaded_records.number }}&insurance_page={{ insurance_uploaded_records.number }}&record_type={{ selected_record_type }}&search={{ search_term }}" class="px-3 py-1 bg-gray-700 rounded-md hover:bg-gray-600 transition">
+                                            {{ i }}
+                                        </a>
+                                    {% endif %}
+                                {% endfor %}
+
+                                {% if patient_uploaded_records.has_next %}
+                                    <a href="?patient_page={{ patient_uploaded_records.next_page_number }}&provider_page={{ provider_uploaded_records.number }}&insurance_page={{ insurance_uploaded_records.number }}&record_type={{ selected_record_type }}&search={{ search_term }}" class="px-3 py-1 bg-gray-700 rounded-md hover:bg-gray-600 transition">
+                                        Next &raquo;
+                                    </a>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <p class="text-gray-500">No records uploaded by you.</p>
+                    {% endif %}
+                </div>
+
+                <!-- Records Uploaded by Providers -->
+                <div>
+                    <h2 class="font-semibold text-xl text-gray-300 border-b border-gray-600 pb-2 mb-4">Doctor Records</h2>
+                    {% if provider_uploaded_records %}
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {% for record in provider_uploaded_records %}
+                                {% include 'records/includes/record_card.html' with record=record %}
+                            {% endfor %}
+                        </div>
+                        <!-- Pagination for provider records -->
+                        {% if provider_uploaded_records.has_other_pages %}
+                            <div class="flex justify-center mt-6 space-x-2">
+                                {% if provider_uploaded_records.has_previous %}
+                                    <a href="?patient_page={{ patient_uploaded_records.number }}&provider_page={{ provider_uploaded_records.previous_page_number }}&insurance_page={{ insurance_uploaded_records.number }}&record_type={{ selected_record_type }}&search={{ search_term }}" class="px-3 py-1 bg-gray-700 rounded-md hover:bg-gray-600 transition">
+                                        &laquo; Previous
+                                    </a>
+                                {% endif %}
+
+                                {% for i in provider_uploaded_records.paginator.page_range %}
+                                    {% if provider_uploaded_records.number == i %}
+                                        <span class="px-3 py-1 bg-indigo-600 rounded-md">{{ i }}</span>
+                                    {% else %}
+                                        <a href="?patient_page={{ patient_uploaded_records.number }}&provider_page={{ i }}&insurance_page={{ insurance_uploaded_records.number }}&record_type={{ selected_record_type }}&search={{ search_term }}" class="px-3 py-1 bg-gray-700 rounded-md hover:bg-gray-600 transition">
+                                            {{ i }}
+                                        </a>
+                                    {% endif %}
+                                {% endfor %}
+
+                                {% if provider_uploaded_records.has_next %}
+                                    <a href="?patient_page={{ patient_uploaded_records.number }}&provider_page={{ provider_uploaded_records.next_page_number }}&insurance_page={{ insurance_uploaded_records.number }}&record_type={{ selected_record_type }}&search={{ search_term }}" class="px-3 py-1 bg-gray-700 rounded-md hover:bg-gray-600 transition">
+                                        Next &raquo;
+                                    </a>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <p class="text-gray-500">No records uploaded by doctors.</p>
+                    {% endif %}
+                </div>
+
+                <!-- Records Uploaded by Insurance -->
+                <div>
+                    <h2 class="font-semibold text-xl text-gray-300 border-b border-gray-600 pb-2 mb-4">Insurance Records</h2>
+                    {% if insurance_uploaded_records %}
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {% for record in insurance_uploaded_records %}
+                                {% include 'records/includes/record_card.html' with record=record %}
+                            {% endfor %}
+                        </div>
+                        <!-- Pagination for insurance records -->
+                        {% if insurance_uploaded_records.has_other_pages %}
+                            <div class="flex justify-center mt-6 space-x-2">
+                                {% if insurance_uploaded_records.has_previous %}
+                                    <a href="?patient_page={{ patient_uploaded_records.number }}&provider_page={{ provider_uploaded_records.number }}&insurance_page={{ insurance_uploaded_records.previous_page_number }}&record_type={{ selected_record_type }}&search={{ search_term }}" class="px-3 py-1 bg-gray-700 rounded-md hover:bg-gray-600 transition">
+                                        &laquo; Previous
+                                    </a>
+                                {% endif %}
+
+                                {% for i in insurance_uploaded_records.paginator.page_range %}
+                                    {% if insurance_uploaded_records.number == i %}
+                                        <span class="px-3 py-1 bg-indigo-600 rounded-md">{{ i }}</span>
+                                    {% else %}
+                                        <a href="?patient_page={{ patient_uploaded_records.number }}&provider_page={{ provider_uploaded_records.number }}&insurance_page={{ i }}&record_type={{ selected_record_type }}&search={{ search_term }}" class="px-3 py-1 bg-gray-700 rounded-md hover:bg-gray-600 transition">
+                                            {{ i }}
+                                        </a>
+                                    {% endif %}
+                                {% endfor %}
+
+                                {% if insurance_uploaded_records.has_next %}
+                                    <a href="?patient_page={{ patient_uploaded_records.number }}&provider_page={{ provider_uploaded_records.number }}&insurance_page={{ insurance_uploaded_records.next_page_number }}&record_type={{ selected_record_type }}&search={{ search_term }}" class="px-3 py-1 bg-gray-700 rounded-md hover:bg-gray-600 transition">
+                                        Next &raquo;
+                                    </a>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <p class="text-gray-500">No records uploaded by insurance providers.</p>
+                    {% endif %}
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

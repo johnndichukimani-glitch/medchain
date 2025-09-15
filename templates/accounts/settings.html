@@ -1,0 +1,163 @@
+{% extends "records/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="bg-gray-900 text-gray-100 min-h-screen py-8 px-4">
+    <div class="container mx-auto max-w-6xl">
+
+
+        <div class="grid md:grid-cols-3 gap-8">
+            <div class="md:col-span-2 space-y-8">
+                <!-- Profile Settings Card -->
+                <div class="bg-gray-800 rounded-xl shadow-2xl p-8 transition-all duration-300 hover:shadow-lg">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-2xl font-bold text-white">Profile Settings</h2>
+                        <span class="px-3 py-1 bg-blue-600 text-white rounded-full text-sm">
+                            {{ user.role }}
+                        </span>
+                    </div>
+
+                    <form method="post" enctype="multipart/form-data" class="space-y-6">
+                        {% csrf_token %}
+                        <input type="hidden" name="update_profile" value="1">
+
+                        {% if messages %}
+                            <div class="space-y-4">
+                                {% for message in messages %}
+                                    <div class="
+                                        {% if message.tags == 'success' %}bg-green-800 text-green-100
+                                        {% elif message.tags == 'error' %}bg-red-800 text-red-100
+                                        {% else %}bg-blue-800 text-blue-100
+                                        {% endif %}
+                                        px-4 py-3 rounded-lg shadow-md flex items-center"
+                                    >
+                                        <svg class="w-5 h-5 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                            {% if message.tags == 'success' %}
+                                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                                            {% elif message.tags == 'error' %}
+                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                                            {% else %}
+                                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                                            {% endif %}
+                                        </svg>
+                                        {{ message }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <!-- Form fields with improved styling -->
+                        {% for field in profile_form %}
+                            <div class="space-y-2">
+                                <label class="block text-sm font-medium text-gray-300">
+                                    {{ field.label }}
+                                </label>
+                                {{ field}}
+                                {% if field.errors %}
+                                    <div class="text-red-400 text-sm mt-1">
+                                        {% for error in field.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+
+                        <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-colors font-semibold">
+                            Update Profile
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Password Change Card -->
+                <div class="bg-gray-800 rounded-xl shadow-2xl p-8 transition-all duration-300 hover:shadow-lg">
+                    <h2 class="text-2xl font-bold text-white mb-6">Change Password</h2>
+
+                    <form method="post" class="space-y-6">
+                        {% csrf_token %}
+                        <input type="hidden" name="change_password" value="1">
+
+                        {% for field in password_change_form %}
+                            <div class="space-y-2">
+                                <label class="block text-sm font-medium text-gray-300">
+                                    {{ field.label }}
+                                </label>
+                                {{ field}}
+                                {% if field.errors %}
+                                    <div class="text-red-400 text-sm mt-1">
+                                        {% for error in field.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+
+                        <button type="submit" class="w-full bg-red-300 text-white py-3 rounded-lg hover:bg-red-700 transition-colors font-semibold">
+                            Change Password
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+
+            <div class="bg-gray-800  rounded-xl shadow-2xl p-8 h-fit sticky top-8 transition-all duration-300 hover:shadow-lg">
+                <div class="text-center">
+                    {% if user.profile_picture %}
+                        <img src="{{ user.profile_picture}}"
+                             alt="Profile Picture"
+                             class="mx-auto w-36 h-36 object-cover rounded-full mb-6 border-4 border-gray-700 shadow-xl">
+                    {% else %}
+                        <div class="mx-auto w-36 h-36 bg-gray-700 rounded-full mb-6 flex items-center justify-center text-gray-400 border-4 border-gray-600">
+                            <svg class="w-16 h-16" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                    {% endif %}
+
+                    <h4 class="text-2xl font-bold text-white mb-2">{{ user.get_full_name }}</h4>
+                    <p class="text-gray-400 mb-4">{{ user.email }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const forms = document.querySelectorAll('form');
+
+        forms.forEach(form => {
+            form.addEventListener('submit', function(event) {
+                const requiredFields = form.querySelectorAll('[required]');
+                let isValid = true;
+
+                requiredFields.forEach(field => {
+                    if (!field.value.trim()) {
+                        isValid = false;
+                        field.classList.add('border-red-500');
+                    } else {
+                        field.classList.remove('border-red-500');
+                    }
+                });
+
+                if (!isValid) {
+                    event.preventDefault();
+                    const errorToast = document.createElement('div');
+                    errorToast.className = 'fixed top-4 right-4 bg-red-700 text-white px-6 py-3 rounded-lg shadow-2xl flex items-center';
+                    errorToast.innerHTML = `
+                        <svg class="w-6 h-6 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                        </svg>
+                        Please fill in all required fields.
+                    `;
+                    document.body.appendChild(errorToast);
+                    setTimeout(() => errorToast.remove(), 3000);
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

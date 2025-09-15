@@ -1,0 +1,165 @@
+{% extends 'landing/base.html' %}
+{% load static %}
+{% block head %}
+    Pricing Plans
+{% endblock head %}
+
+{% block description %}
+  
+               Choose the perfect plan for your healthcare organization's needs with no hidden fees or surprises.
+
+{% endblock description %}
+   
+
+{% block content %}
+      <!-- Pricing Toggle -->
+    <section class="pricing-section px-4 sm:px-6 lg:px-8">
+        <div class="container mx-auto">
+            <div class="toggle-container fade-in">
+                <span class="toggle-label active" id="monthly-label">Monthly</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="pricing-toggle">
+                    <span class="toggle-slider"></span>
+                </label>
+                <span class="toggle-label" id="yearly-label">Yearly <span class="save-badge">Save 20%</span></span>
+            </div>
+
+            <!-- Pricing Cards -->
+            <div class="pricing-grid">
+                <!-- Starter Plan -->
+                <div class="pricing-card fade-in" style="animation-delay: 0.1s;">
+                    <div class="plan-name">Starter</div>
+                    <div class="price" id="starter-price">$499</div>
+                    <div class="price-description">per month, billed monthly</div>
+                    
+                    <div class="feature-list">
+                        <div class="mb-4 text-white">Perfect for small practices</div>
+                        <ul class="space-y-3">
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-3"></i>
+                                <span>Up to 5 healthcare providers</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-3"></i>
+                                <span>Basic patient data management</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-3"></i>
+                                <span>Blockchain verification</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-3"></i>
+                                <span>Standard security features</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-3"></i>
+                                <span>10GB secure storage</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-3"></i>
+                                <span>Email support</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <a href="{% url 'accounts:register' %}" class="btn btn-outline w-full">Get Started</a>
+                </div>
+
+                <!-- Professional Plan (Popular) -->
+                <div class="pricing-card popular fade-in" style="animation-delay: 0.2s;">
+                    <div class="popular-badge">Most Popular</div>
+                    <div class="plan-name">Professional</div>
+                    <div class="price" id="professional-price">$999</div>
+                    <div class="price-description">per month, billed monthly</div>
+                    
+                    <div class="feature-list">
+                        <div class="mb-4 text-white">Ideal for growing clinics</div>
+                        <ul class="space-y-3">
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-3"></i>
+                                <span>Up to 15 healthcare providers</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-3"></i>
+                                <span>Advanced patient data management</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-3"></i>
+                                <span>Smart contract capabilities</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-3"></i>
+                                <span>Enhanced security features</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-3"></i>
+                                <span>50GB secure storage</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-3"></i>
+                                <span>Priority email & phone support</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-3"></i>
+                                <span>API access</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <a href="{% url 'accounts:register' %}" class="btn btn-primary w-full">Get Started</a>
+                </div>
+
+                <!-- Enterprise Plan -->
+                <div class="pricing-card fade-in" style="animation-delay: 0.3s;">
+                    <div class="plan-name">Enterprise</div>
+                    <div class="price" id="enterprise-price">$2,499</div>
+                    <div class="price-description">per month, billed monthly</div>
+                    
+                    <div class="feature-list">
+                        <div class="mb-4 text-white">For hospitals & health networks</div>
+                        <ul class="space-y-3">
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-3"></i>
+                                <span>Unlimited healthcare providers</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-3"></i>
+                                <span>Comprehensive data management suite</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-3"></i>
+                                <span>Advanced smart contract ecosystem</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-3"></i>
+                                <span>Military-grade security features</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-3"></i>
+                                <span>Unlimited secure storage</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-3"></i>
+                                <span>24/7 dedicated support</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-3"></i>
+                                <span>Advanced API access & custom integrations</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-3"></i>
+                                <span>Dedicated customer success manager</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <a href="{% url 'accounts:register' %}" class="btn btn-outline w-full">Get Started</a>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+{% endblock %}
+
+
+  

@@ -1,0 +1,261 @@
+{% extends 'landing/base.html' %}
+
+{% block title %}Login{% endblock %}
+
+{% block head %}
+Login
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen w-full flex items-center justify-center bg-gray-900 p-4">
+  <div class="w-full max-w-6xl mx-auto flex flex-col md:flex-row shadow-2xl rounded-xl overflow-hidden">
+    <!-- Left Side: Image Section -->
+    <div class="md:w-1/2 bg-cover bg-center relative min-h-[400px] md:min-h-[600px]" style="background-image: url('/static/img/medium-shot-doctor-holding-smartphone.jpg')">
+      <div class="absolute inset-0 bg-black opacity-60"></div>
+      <div class="relative z-10 flex flex-col justify-center h-full p-6 md:p-12 text-white">
+        <h2 class="text-2xl md:text-4xl font-bold mb-4">Welcome Back</h2>
+        <p class="text-base md:text-xl mb-6">Sign in to access your dashboard and continue your journey.</p>
+        <div class="space-y-2 hidden md:block">
+          <div class="flex items-center">
+            <svg class="w-6 h-6 mr-3 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <span>Secure Login</span>
+          </div>
+          <div class="flex items-center">
+            <svg class="w-6 h-6 mr-3 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <span>Quick Authentication</span>
+          </div>
+          <div class="flex items-center">
+            <svg class="w-6 h-6 mr-3 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+            </svg>
+            <span>Privacy Protected</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Side: Login Form -->
+    <div class="w-full md:w-1/2 bg-gray-800 p-6 md:p-12 flex flex-col justify-center">
+      <h3 class="text-2xl font-bold text-white text-center mb-6">Login to Your Account</h3>
+
+      <!-- Alert Messages -->
+      {% if messages %}
+        {% for message in messages %}
+          <div class="mb-4 rounded-lg p-4 {% if message.tags == 'error' %}bg-red-900/30 text-red-400 border border-red-800{% elif message.tags == 'success' %}bg-green-900/30 text-green-400 border border-green-800{% else %}bg-blue-900/30 text-blue-400 border border-blue-800{% endif %}">
+            {{ message }}
+            <button type="button" class="float-right" onclick="this.parentElement.classList.add('hidden')">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <!-- Username/Password Form -->
+      <form id="usernameLoginForm" method="post" class="space-y-4">
+        {% csrf_token %}
+        <div class="relative">
+          <label for="username" class="text-sm font-medium text-gray-300 mb-1 block">Username</label>
+          <input
+            type="text"
+            name="username"
+            id="username"
+            class="w-full px-4 py-3 rounded-lg bg-gray-700 border border-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+            placeholder="Enter your username"
+            required
+          >
+        </div>
+
+        <div class="relative">
+          <label for="password" class="text-sm font-medium text-gray-300 mb-1 block">Password</label>
+          <div class="relative">
+            <input
+              type="password"
+              name="password"
+              id="password"
+              class="w-full px-4 py-3 rounded-lg bg-gray-700 border border-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+              placeholder="Enter your password"
+              required
+            >
+            <span class="absolute right-3 top-1/2 transform -translate-y-1/2 cursor-pointer text-gray-400 hover:text-gray-200" onclick="togglePasswordVisibility()">
+              <i class="fa fa-eye" id="togglePassword"></i>
+            </span>
+          </div>
+        </div>
+
+        <div>
+          <button
+            type="submit"
+            class="w-full py-3 px-4 bg-gradient-to-r from-indigo-600 to-blue-700 text-white font-semibold rounded-lg shadow-md hover:shadow-indigo-500/30 hover:translate-y-[-2px] focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50 transition-all"
+          >
+            Sign In
+          </button>
+        </div>
+      </form>
+
+      <div class="relative flex items-center py-4">
+        <div class="flex-grow border-t border-gray-600"></div>
+        <span class="flex-shrink mx-3 text-gray-400">Or</span>
+        <div class="flex-grow border-t border-gray-600"></div>
+      </div>
+
+      <!-- MetaMask Login -->
+      <div>
+        <button
+          id="connectButton"
+          class="w-full py-3 px-4 bg-gradient-to-r from-red-300 to-red-400 text-white font-semibold rounded-lg shadow-md hover:shadow-orange-500/30 hover:translate-y-[-2px] focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-opacity-50 transition-all flex items-center justify-center"
+        >
+          <svg width="20" height="20" viewBox="0 0 35 33" fill="none" xmlns="http://www.w3.org/2000/svg" class="mr-2">
+            <path d="M32.9582 1L19.8241 10.7183L22.2667 4.99099L32.9582 1Z" fill="white"/>
+            <path d="M2.04183 1L15.0522 10.8397L12.7315 4.99096L2.04183 1Z" fill="white"/>
+            <path d="M28.1874 23.5329L24.6465 28.899L32.143 30.9762L34.274 23.6311L28.1874 23.5329Z" fill="white"/>
+            <path d="M0.728516 23.6311L2.85966 30.9762L10.3561 28.899L6.81528 23.5329L0.728516 23.6311Z" fill="white"/>
+            <path d="M9.93141 14.4982L7.8584 17.6393L15.2934 17.9665L15.0351 10.0312L9.93141 14.4982Z" fill="white"/>
+            <path d="M25.0686 14.4981L19.9064 9.94995L19.8241 17.9664L27.2417 17.6392L25.0686 14.4981Z" fill="white"/>
+            <path d="M10.3561 28.899L14.8004 26.7103L10.9815 23.679L10.3561 28.899Z" fill="white"/>
+            <path d="M20.1996 26.7103L24.6465 28.899L24.0211 23.679L20.1996 26.7103Z" fill="white"/>
+          </svg>
+          Login with MetaMask
+        </button>
+        <div id="status" class="mt-3 p-3 rounded-lg text-sm hidden"></div>
+      </div>
+
+      <!-- Hidden MetaMask form -->
+      <form id="metaMaskLoginForm" method="post" class="hidden">
+        {% csrf_token %}
+        <input type="hidden" name="address" id="addressInput">
+        <input type="hidden" name="signature" id="signatureInput">
+      </form>
+
+      <!-- Links -->
+      <div class="text-center mt-6 space-y-2">
+        <p class="text-gray-400">
+          Don't have an account?
+          <a href="{% url 'accounts:register' %}" class="font-bold text-indigo-400 hover:text-indigo-300 transition-colors">Register here</a>
+        </p>
+        <p class="text-gray-400">
+          <a href="{% url 'accounts:password_reset' %}" class="text-indigo-400 hover:text-indigo-300 transition-colors">Forgot password?</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function togglePasswordVisibility() {
+    const passwordInput = document.getElementById('password');
+    const toggleIcon = document.getElementById('togglePassword');
+
+    if (passwordInput.type === 'password') {
+      passwordInput.type = 'text';
+      toggleIcon.classList.remove('fa-eye');
+      toggleIcon.classList.add('fa-eye-slash');
+    } else {
+      passwordInput.type = 'password';
+      toggleIcon.classList.remove('fa-eye-slash');
+      toggleIcon.classList.add('fa-eye');
+    }
+  }
+
+  // Form validation with animation
+  document.getElementById('usernameLoginForm').addEventListener('submit', function(event) {
+    const form = document.getElementById('usernameLoginForm');
+    if (!form.checkValidity()) {
+      event.preventDefault();
+      event.stopPropagation();
+
+      // Add shake animation to invalid fields
+      const invalidInputs = form.querySelectorAll(':invalid');
+      invalidInputs.forEach(input => {
+        input.classList.add('shake');
+        setTimeout(() => {
+          input.classList.remove('shake');
+        }, 500);
+      });
+    }
+  });
+
+  // MetaMask Connection
+  document.addEventListener('DOMContentLoaded', function() {
+    // Check if MetaMask is installed
+    if (typeof window.ethereum !== 'undefined') {
+      console.log('MetaMask is installed!');
+    } else {
+      console.log('MetaMask is not installed.');
+      document.getElementById('connectButton').disabled = true;
+      document.getElementById('connectButton').innerHTML = 'MetaMask Not Installed';
+      document.getElementById('connectButton').classList.add('opacity-50', 'cursor-not-allowed');
+    }
+  });
+
+  document.getElementById('connectButton').addEventListener('click', async () => {
+    try {
+      showStatus('Connecting to MetaMask...', 'loading');
+
+      // Request MetaMask connection
+      const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+      const address = accounts[0];
+      showStatus('Connected with address: ' + address, 'success');
+
+      // Simple authentication message
+      const message = "Please sign this message to authenticate.";
+
+      showStatus('Please sign the message in MetaMask...', 'loading');
+
+      // Request signature
+      const signature = await window.ethereum.request({
+        method: 'personal_sign',
+        params: [message, address],
+      });
+
+      showStatus('Successfully signed! Authenticating...', 'success');
+
+      // Set form values and submit
+      document.getElementById('addressInput').value = address;
+      document.getElementById('signatureInput').value = signature;
+
+      // Submit the form
+      document.getElementById('metaMaskLoginForm').submit();
+
+    } catch (error) {
+      console.error('Error:', error);
+      showStatus('Error: ' + (error.message || 'Unknown error occurred'), 'error');
+    }
+  });
+
+  // Function to display status messages
+  function showStatus(message, type) {
+    const statusDiv = document.getElementById('status');
+    statusDiv.textContent = message;
+    statusDiv.style.display = message ? 'block' : 'none';
+
+    // Clear previous classes
+    statusDiv.className = 'mt-3 p-3 rounded-lg text-sm';
+
+    // Add appropriate classes based on type
+    if (type === 'success') {
+      statusDiv.classList.add('bg-green-900/30', 'text-green-400', 'border', 'border-green-800');
+    } else if (type === 'error') {
+      statusDiv.classList.add('bg-red-900/30', 'text-red-400', 'border', 'border-red-800');
+    } else if (type === 'loading') {
+      statusDiv.classList.add('bg-blue-900/30', 'text-blue-400', 'border', 'border-blue-800');
+    }
+  }
+</script>
+
+<style>
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+    20%, 40%, 60%, 80% { transform: translateX(5px); }
+  }
+
+  .shake {
+    animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+    border-color: #ef4444 !important;
+  }
+</style>
+{% endblock %}

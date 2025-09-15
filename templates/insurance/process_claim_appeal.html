@@ -1,0 +1,135 @@
+{% extends 'records/base.html' %}
+
+{% block content %}
+<div class="container my-4">
+  <h2>Process Appeal for Claim #{{ claim.id }}</h2>
+  
+  <div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+      <h5 class="mb-0">Appeal Information</h5>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-6">
+          <p><strong>Appeal Date:</strong> {{ appeal.created_at|date:"F j, Y" }}</p>
+          <p><strong>Appeal Reason:</strong> {{ appeal.get_reason_display }}</p>
+          <p><strong>Patient:</strong> {{ claim.patient.get_full_name }}</p>
+          <p><strong>Claim Amount:</strong> ${{ claim.amount }}</p>
+          <p><strong>Service Date:</strong> {{ claim.service_date|date:"F j, Y" }}</p>
+        </div>
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header">Patient's Explanation</div>
+            <div class="card-body">
+              {{ appeal.additional_information|linebreaks }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+      <h5 class="mb-0">Supporting Documents</h5>
+    </div>
+    <div class="card-body">
+      {% if documents %}
+        <div class="table-responsive">
+          <table class="table table-striped">
+            <thead>
+              <tr>
+                <th>Document Name</th>
+                <th>Type</th>
+                <th>Size</th>
+                <th>Uploaded</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for doc in documents %}
+              <tr>
+                <td>{{ doc.name }}</td>
+                <td>{{ doc.get_document_type_display }}</td>
+                <td>{{ doc.file_size }}</td>
+                <td>{{ doc.uploaded_at|date:"F j, Y" }}</td>
+                <td>
+                  <a href="{{ doc.document.url }}" class="btn btn-sm btn-primary" target="_blank">
+                    <i class="fa fa-download"></i> View
+                  </a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="alert alert-info">No supporting documents were provided with this appeal.</div>
+      {% endif %}
+    </div>
+  </div>
+  
+  <div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+      <h5 class="mb-0">Original Claim Details</h5>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-6">
+          <p><strong>Diagnosis:</strong> {{ claim.diagnosis }}</p>
+          <p><strong>Procedure:</strong> {{ claim.procedure }}</p>
+          <p><strong>Claim Submitted:</strong> {{ claim.created_at|date:"F j, Y" }}</p>
+          <p><strong>Rejected Date:</strong> {{ claim.processed_at|date:"F j, Y" }}</p>
+        </div>
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header">Rejection Reason</div>
+            <div class="card-body">
+              {% if claim.rejection_reason %}
+                {{ claim.rejection_reason|linebreaks }}
+              {% else %}
+                <em>No specific rejection reason was provided.</em>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="card">
+    <div class="card-header bg-primary text-white">
+      <h5 class="mb-0">Process Appeal</h5>
+    </div>
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group mb-3">
+          <label for="notes">Decision Notes:</label>
+          <textarea name="notes" id="notes" rows="4" class="form-control" 
+                   placeholder="Provide details about your decision..."></textarea>
+          <small class="form-text text-muted">
+            These notes will be shared with the patient. Please explain your decision clearly.
+          </small>
+        </div>
+        
+        <div class="form-group mb-4">
+          <label>Your Decision:</label>
+          <div class="d-flex gap-3">
+            <button type="submit" name="decision" value="approve" class="btn btn-success">
+              <i class="fa fa-check"></i> Approve Appeal
+            </button>
+            <button type="submit" name="decision" value="deny" class="btn btn-danger">
+              <i class="fa fa-times"></i> Deny Appeal
+            </button>
+            <a href="{% url 'insurance:claim_detail' claim_id=claim.id %}" class="btn btn-secondary">
+              <i class="fa fa-arrow-left"></i> Back to Claim
+            </a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

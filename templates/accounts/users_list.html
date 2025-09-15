@@ -1,0 +1,53 @@
+{% extends 'records/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mx-auto px-6">
+    <div class="flex flex-wrap items-center justify-between py-4">
+        <h1 class="text-2xl font-semibold mb-6 text-white">All Users</h1>
+    </div>
+
+    <div class="overflow-x-auto rounded-lg shadow">
+        <table class="w-full">
+            <thead class="bg-gray-800 text-white">
+                <tr>
+                    <th class="px-4 py-3 text-left">Profile</th>
+                    <th class="px-4 py-3 text-left">Name</th>
+                    <th class="px-4 py-3 text-left">Email</th>
+                    <th class="px-4 py-3 text-left">Role</th>
+{#                    <th class="px-4 py-3 text-left">Actions</th>#}
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-700">
+                {% for user in users %}
+                    <tr class="hover:bg-gray-700">
+                        <td class="px-4 py-3">
+                            {% if user.profile_picture %}
+                                <img class="h-10 w-10 rounded-full" src="{{ user.profile_picture }}" alt="Profile Picture">
+                            {% else %}
+                                <img class="h-10 w-10 rounded-full" src="{% static 'img/profile.png' %}" alt="Default Profile Picture">
+                            {% endif %}
+                        </td>
+                        <td class="px-4 py-3">
+                            {{ user.get_full_name }}
+                        </td>
+                        <td class="px-4 py-3 truncate max-w-[150px]">{{ user.email }}</td>
+                        <td class="px-4 py-3 truncate max-w-[150px]">{{ user.role }}</td>
+
+{#                        <td class="px-4 py-3">#}
+{#                            <a class="px-3 py-1 text-indigo-400 rounded-md hover:bg-indigo-700 hover:text-white transition"#}
+{#                                href="{% url 'accounts:user' user.id %}">#}
+{#                                <i class="fa fa-eye"></i>#}
+{#                            </a>#}
+{#                        </td>#}
+                    </tr>
+                {% empty %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+
+
+</div>
+{% endblock %}

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediChain - Blockchain Healthcare Records</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+   <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body class="min-h-screen">
+<header class="sticky top-0 z-50 hero-gradient">
+    <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-20">
+            <!-- Logo -->
+            <div class="flex-shrink-0 flex items-center group">
+                <h1 class="text-2xl font-bold">
+                    <a href="{% url 'core:home' %}" class="text-indigo-500">Med<span class="text-white">Chain</span></a>
+                </h1>
+            </div>
+            
+            <!-- Mobile menu button -->
+            <div class="flex md:hidden">
+                <button type="button" id="mobile-menu-button" class="text-gray-400 hover:text-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-md p-1 transition-all duration-300">
+                    <span class="sr-only">Open main menu</span>
+                    <i class="fas fa-bars text-2xl transition-transform duration-300 hover:scale-110"></i>
+                </button>
+            </div>
+            
+            <!-- Desktop Navigation -->
+            <div class="hidden md:flex md:items-center md:space-x-6">
+                <ul class="flex space-x-6">
+                    <li>
+                        <a href="{% url 'core:home' %}" class="block text-gray-400 hover:text-indigo-400 hover:bg-gray-800/50 pl-3 py-2 rounded transition-all duration-300 hover:border-l-4 hover:border-indigo-500 active">Home</a>
+                    </li>
+
+
+                    <li>
+                        <a href="{% url 'core:features' %}" class="block text-gray-400 hover:text-indigo-400 hover:bg-gray-800/50 pl-3 py-2 rounded transition-all duration-300 hover:border-l-4 hover:border-indigo-500">Features</a>
+                    </li>
+
+                   <li>
+                    <a href="{% url 'core:pricing' %}" class="block text-gray-400 hover:text-indigo-400 hover:bg-gray-800/50 pl-3 py-2 rounded transition-all duration-300 hover:border-l-4 hover:border-indigo-500">Pricing</a>
+                  </li>
+                     <li>
+                    <a href="{% url 'core:contact' %}" class="block text-gray-400 hover:text-indigo-400 hover:bg-gray-800/50 pl-3 py-2 rounded transition-all duration-300 hover:border-l-4 hover:border-indigo-500">Contact Us</a>
+                  </li>
+                   
+                </ul>
+              
+                    <a href="{% url 'accounts:login' %}" class="brn bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-semibold px-4 py-2 rounded-lg hover:from-indigo-600 hover:to-purple-700 transition duration-300 transform hover:scale-105 shadow-lg focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50">
+                        <i class="fas fa-sign-in-alt mr-2"></i> SignIn
+                    </a>
+                </div>
+            </div>
+        
+        
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="md:hidden hidden transform transition-all duration-300 opacity-0 scale-95 ease-out">
+            <ul class="px-2 pt-2 pb-3 space-y-1 border-b border-gray-700/50">
+                <li>
+                    <a href="{% url 'core:home' %}" class="block text-indigo-400 font-semibold border-l-4 border-indigo-500 pl-3 py-2 rounded transition-all duration-300 hover:bg-indigo-900/20">Home</a>
+                </li>
+                
+
+                <li>
+                    <a href="{% url 'core:features' %}" class="block text-gray-400 hover:text-indigo-400 hover:bg-gray-800/50 pl-3 py-2 rounded transition-all duration-300 hover:border-l-4 hover:border-indigo-500">Features</a>
+                </li>
+
+                <li>
+                    <a href="{% url 'core:pricing' %}" class="block text-gray-400 hover:text-indigo-400 hover:bg-gray-800/50 pl-3 py-2 rounded transition-all duration-300 hover:border-l-4 hover:border-indigo-500">Pricing</a>
+                </li>
+                
+                <li>
+                    <a href="{% url 'core:contact' %}" class="block text-gray-400 hover:text-indigo-400 hover:bg-gray-800/50 pl-3 py-2 rounded transition-all duration-300 hover:border-l-4 hover:border-indigo-500">Contact Us</a>
+                </li>
+
+                
+            </ul>
+          
+            <a href="{% url 'accounts:login' %}" class="btn mt-5 bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-semibold px-4 py-2 rounded-lg hover:from-indigo-600 hover:to-purple-700 transition duration-300 shadow-lg focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50 w-full">
+                <i class="fas fa-sign-in-alt mr-2"></i> SignIn
+            </a>
+        
+        </div>
+    </nav>
+</header>
+
+
+
+    <!-- Hero Section with Dynamic Elements -->
+    <section class="hero-gradient py-24 relative overflow-hidden">
+        <div class="absolute inset-0 bg-grid-pattern opacity-5"></div>
+        <div class="container mx-auto px-6 flex flex-col-reverse md:flex-row items-center relative z-10">
+            <div class="md:w-1/2 text-center md:text-left">
+                <h1 class="fade-in text-5xl font-bold mb-6 text-white">
+                  {% block head %}  Secure <span class="gradient-text">Health</span> Records on Blockchain {% endblock head %}
+                </h1>
+                <p class="fade-in text-gray-400  text-lg mb-8 max-w-xl">
+                   {% block description %} Advanced protection for sensitive patient data with distributed ledger technology. Experience healthcare data management reimagined. {% endblock description %}
+                </p>
+                <div class="flex fade-in flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 justify-center md:justify-start">
+                   
+                    <a href="{% url 'accounts:register' %}" class="fade-in bg-indigo-500 text-white-500 font-semibold border border-gray-100 px-8 py-3 rounded-lg hover:bg-white hover:text-gray-800 transition duration-300 transform hover:scale-105 shadow-lg focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50">
+                        <i class="fas fa-rocket mr-2"></i> Get Started
+                    </a>
+                    <a href="{% url 'accounts:register' %}" class="fade-in bg-transparent text-white-500 font-semibold border border-gray-100 px-8 py-3 rounded-lg hover:bg-indigo-600 transition duration-300 transform hover:scale-105 shadow-lg focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50">
+                        <i class="fas fa-arrow-right mr-2"></i> Learn More
+                    </a>
+                </div>
+            </div>
+            <div class="md:w-1/2 fade-in mt-5 md:mt-0 flex justify-center">
+                <div class="relative">
+                    <div class="absolute -inset-0.5 group-hover:opacity-100 transition duration-1000 group-hover:duration-200 animate-pulse"></div>
+                    <div class="relative">
+                        <img src="{% static 'img/hero.png' %}" alt="Healthcare Blockchain"
+                             class="w-full max-w-md lg:max-w-lg xl:max-w-xl rounded-lg transform transition-all duration-500 ease-in-out hover:-translate-y-5 hover:scale-105">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="absolute bottom-0 left-0 right-0">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320" class="text-gray-900 fill-current">
+                <path fill-opacity="1" d="M0,96L48,112C96,128,192,160,288,186.7C384,213,480,235,576,218.7C672,203,768,149,864,144C960,139,1056,181,1152,176C1248,171,1344,117,1392,90.7L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Features Section with Interactive Cards -->
+    <section class=" py-16">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold gradient-text inline-block mb-3">Key Features</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Explore the powerful capabilities of our blockchain-based healthcare management system</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="bg-gray-800 p-6 rounded-xl shadow-lg card-hover border border-gray-700 group">
+                    <div class="bg-indigo-900 bg-opacity-50 p-3 rounded-lg inline-block mb-4 group-hover:bg-indigo-600 transition-colors duration-300">
+                        <i class="fas fa-shield-alt text-3xl text-indigo-400 group-hover:text-white transition-colors duration-300"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2 text-white">Enhanced Security</h3>
+                    <p class="text-gray-400">Military-grade encryption with SHA-256 for all patient data and transactions</p>
+                </div>
+                <div class="bg-gray-800 p-6 rounded-xl shadow-lg card-hover border border-gray-700 group">
+                    <div class="bg-indigo-900 bg-opacity-50 p-3 rounded-lg inline-block mb-4 group-hover:bg-indigo-600 transition-colors duration-300">
+                        <i class="fas fa-exchange-alt text-3xl text-indigo-400 group-hover:text-white transition-colors duration-300"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2 text-white">Interoperability</h3>
+                    <p class="text-gray-400">Seamless integration with existing healthcare management systems</p>
+                </div>
+                <div class="bg-gray-800 p-6 rounded-xl shadow-lg card-hover border border-gray-700 group">
+                    <div class="bg-indigo-900 bg-opacity-50 p-3 rounded-lg inline-block mb-4 group-hover:bg-indigo-600 transition-colors duration-300">
+                        <i class="fas fa-key text-3xl text-indigo-400 group-hover:text-white transition-colors duration-300"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2 text-white">Access Control</h3>
+                    <p class="text-gray-400">Role-based permissions and multifactor authentication</p>
+                </div>
+                <div class="bg-gray-800 p-6 rounded-xl shadow-lg card-hover border border-gray-700 group">
+                    <div class="bg-indigo-900 bg-opacity-50 p-3 rounded-lg inline-block mb-4 group-hover:bg-indigo-600 transition-colors duration-300">
+                        <i class="fas fa-history text-3xl text-indigo-400 group-hover:text-white transition-colors duration-300"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2 text-white">Immutable Audit Trail</h3>
+                    <p class="text-gray-400">Transparent record of all data access and modifications</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section with Interactive Steps -->
+    <section class=" py-16 relative">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold gradient-text inline-block mb-3">How It Works</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Our four-step process ensures maximum security and efficiency</p>
+            </div>
+            
+            <div class="relative">
+                <!-- Connection Lines -->
+                <div class="hidden md:block absolute top-1/2 left-0 w-full h-1 bg-gradient-to-r from-indigo-600 to-purple-600 transform -translate-y-1/2 z-0"></div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8 relative z-10">
+                    <div class="text-center relative">
+                        <div class="bg-gray-800 rounded-xl p-6 border border-gray-700 card-hover relative z-10">
+                            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 text-white font-bold">1</div>
+                            <h3 class="text-xl font-semibold mb-2 text-white">Data Encryption</h3>
+                            <p class="text-gray-400">Patient records are encrypted with SHA-256 algorithm</p>
+                        </div>
+                    </div>
+                    <div class="text-center relative">
+                        <div class="bg-gray-800 rounded-xl p-6 border border-gray-700 card-hover relative z-10">
+                            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 text-white font-bold">2</div>
+                            <h3 class="text-xl font-semibold mb-2 text-white">Blockchain Storage</h3>
+                            <p class="text-gray-400">Data hashes are stored on the secure blockchain network</p>
+                        </div>
+                    </div>
+                    <div class="text-center relative">
+                        <div class="bg-gray-800 rounded-xl p-6 border border-gray-700 card-hover relative z-10">
+                            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 text-white font-bold">3</div>
+                            <h3 class="text-xl font-semibold mb-2 text-white">IPFS Distribution</h3>
+                            <p class="text-gray-400">Files stored in decentralized IPFS system</p>
+                        </div>
+                    </div>
+                    <div class="text-center relative">
+                        <div class="bg-gray-800 rounded-xl p-6 border border-gray-700 card-hover relative z-10">
+                            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 text-white font-bold">4</div>
+                            <h3 class="text-xl font-semibold mb-2 text-white">Authorized Access</h3>
+                            <p class="text-gray-400">Records accessed via secure permissions systems</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+ 
+
+
+   
+
+    <!-- Footer with Dark Theme -->
+    <footer class="bg-gray-900 text-gray-400 py-12 border-t border-gray-800">
+        <div class="container mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div>
+                <div class="flex items-center mb-4">
+                    <h3 class="text-xl font-bold gradient-text">MediChain</h3>
+                </div>
+              
+                
+            </div>
+            </div>
+    </footer>
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>
+           

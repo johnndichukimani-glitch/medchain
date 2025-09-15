@@ -1,0 +1,90 @@
+{% extends 'records/base.html' %}
+
+{% block title %}Shared Medical Record{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto p-4">
+  <div class="bg-gray-800 rounded-lg shadow-lg p-6">
+    <div class="flex items-center justify-between mb-6">
+      <h1 class="text-2xl font-bold text-gray-100">Shared Medical Record</h1>
+      <div class="bg-blue-500 text-white text-xs px-2 py-1 rounded">
+        {{ access_level|title }} Access
+      </div>
+    </div>
+    
+    <!-- Record Details -->
+    <div class="mb-6">
+      <h2 class="text-xl text-gray-200">{{ record.title }}</h2>
+      <div class="flex flex-wrap gap-2 text-sm text-gray-400 mt-1">
+        <span>{{ record.record_type }}</span>
+        <span>•</span>
+        <span>{{ record.date|date:"F j, Y" }}</span>
+        <span>•</span>
+        <span>Patient: {{ record.patient.get_full_name }}</span>
+      </div>
+    </div>
+    
+    <!-- Link Expiration Warning -->
+    <div class="bg-gray-700 p-4 rounded-md mb-6">
+      <p class="text-yellow-400 text-sm flex items-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        This shared link will expire on {{ share_link.expires_at|date:"F j, Y \a\t g:i A" }}
+      </p>
+    </div>
+    
+    <!-- Record Content -->
+    <div class="bg-gray-900 rounded-lg p-4 mb-6">
+      <div class="prose prose-sm prose-invert max-w-none">
+        {% if record.description %}
+          <div class="mb-4">
+            <h3 class="text-gray-300">Description</h3>
+            <div class="text-gray-400">{{ record.description|linebreaks }}</div>
+          </div>
+        {% endif %}
+        
+        {% if record.notes %}
+          <div class="mb-4">
+            <h3 class="text-gray-300">Medical Notes</h3>
+            <div class="text-gray-400">{{ record.notes|linebreaks }}</div>
+          </div>
+        {% endif %}
+        
+        <!-- Provider Information -->
+        {% if record.provider_name %}
+          <div class="mb-4">
+            <h3 class="text-gray-300">Healthcare Provider</h3>
+            <div class="text-gray-400">{{ record.provider_name }}</div>
+            {% if record.provider_address %}
+              <div class="text-gray-500 text-sm">{{ record.provider_address }}</div>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+    
+    <!-- Download Section -->
+    {% if record.file and access_level == 'download' %}
+      <div class="mt-6">
+        <a href="?download=true" class="flex items-center justify-center w-full px-4 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Download Medical Record
+        </a>
+      </div>
+    {% elif record.file and access_level == 'view' %}
+      <div class="mt-6 p-4 bg-gray-700 text-gray-300 text-center rounded-md">
+        This record has an attached file, but your access level only allows viewing details.
+      </div>
+    {% endif %}
+    
+    <!-- Access Info -->
+    <div class="mt-8 text-gray-400 text-sm text-center">
+      <p>This record was shared by {{ record.uploaded_by.get_full_name }}</p>
+      <p>Shared on {{ share_link.created_at|date:"F j, Y" }}</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

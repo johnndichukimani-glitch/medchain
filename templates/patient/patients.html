@@ -1,0 +1,129 @@
+{% extends 'records/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mx-auto px-6">
+    <div class="flex flex-wrap items-center justify-between py-4">
+        <h1 class="text-2xl font-semibold mb-6 text-white">All Patients</h1>
+
+        <!-- Search Bar -->
+        <form method="get" class="mb-6">
+            <input type="text" name="search" value="{{ search_query }}" placeholder="Search patients..." class="px-4 py-2 border border-teal-200 rounded-lg bg-gray-800 text-gray-100">
+            <button type="submit" class="ml-2 px-4 py-2 bg-teal-500 text-white rounded-lg">Search</button>
+            {% if search_query %}
+                <a href="{{ request.path }}" class="ml-2 px-4 py-2 bg-gray-600 text-white rounded-lg">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Showing results info -->
+    <div class="mb-4 text-sm text-gray-300">
+        Showing {{ patients.start_index }} to {{ patients.end_index }} of {{ total_patients }} patients
+    </div>
+
+    <!-- Responsive table with overflow container -->
+    <div class="overflow-x-auto rounded-lg shadow">
+        <table class="w-full">
+            <thead class="bg-gray-800 text-white">
+                <tr>
+                    <th class="px-4 py-3 text-left">Profile</th>
+                    <th class="px-4 py-3 text-left">Name</th>
+                    <th class="px-4 py-3 text-left">Email</th>
+                    <th class="px-4 py-3 text-left">Mobile</th>
+                    <th class="px-4 py-3 text-left">Date Of Birth</th>
+                    <th class="px-4 py-3 text-left">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-700">
+                {% for patient in patients %}
+                    <tr class="hover:bg-gray-700">
+                        <td class="px-4 py-3">
+                            {% if patient.profile_picture %}
+                                <img class="h-10 w-10 rounded-full" src="{{ patient.profile_picture }}" alt="Profile Picture">
+                            {% else %}
+                                <img class="h-10 w-10 rounded-full" src="{% static 'img/profile.png' %}" alt="Default Profile Picture">
+                            {% endif %}
+                        </td>
+                        <td class="px-4 py-3">
+                            {{ patient.get_full_name }}
+                        </td>
+                        <td class="px-4 py-3 truncate max-w-[150px]">{{ patient.email }}</td>
+                        <td class="px-4 py-3 truncate max-w-[150px]">{{ patient.patient_profile.emergency_contact }}</td>
+                        <td class="px-4 py-3">{{ patient.patient_profile.date_of_birth}}</td>
+                        <td class="px-4 py-3">
+                            <a class="px-3 py-1 text-indigo-400 rounded-md hover:bg-indigo-700 hover:text-white transition"
+                                href="{% url 'accounts:patient_profile' patient.id %}">
+                                <i class="fa fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="px-4 py-6 text-center text-gray-400">
+                            No patients found{% if search_query %} matching "{{ search_query }}"{% endif %}.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if patients.has_other_pages %}
+    <div class="flex justify-center mt-6">
+        <nav class="inline-flex rounded-md shadow">
+            {% if patients.has_previous %}
+                <a href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}"
+                   class="px-3 py-2 bg-gray-700 text-white rounded-l-md hover:bg-gray-600">
+                    &laquo; First
+                </a>
+                <a href="?page={{ patients.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}"
+                   class="px-3 py-2 bg-gray-700 text-white hover:bg-gray-600">
+                    Previous
+                </a>
+            {% else %}
+                <span class="px-3 py-2 bg-gray-800 text-gray-500 rounded-l-md cursor-not-allowed">
+                    &laquo; First
+                </span>
+                <span class="px-3 py-2 bg-gray-800 text-gray-500 cursor-not-allowed">
+                    Previous
+                </span>
+            {% endif %}
+
+            {% for i in patients.paginator.page_range %}
+                {% if patients.number == i %}
+                    <span class="px-3 py-2 bg-teal-600 text-white">
+                        {{ i }}
+                    </span>
+                {% elif i > patients.number|add:'-3' and i < patients.number|add:'3' %}
+                    <a href="?page={{ i }}{% if search_query %}&search={{ search_query }}{% endif %}"
+                       class="px-3 py-2 bg-gray-700 text-white hover:bg-gray-600">
+                        {{ i }}
+                    </a>
+                {% endif %}
+            {% endfor %}
+
+            {% if patients.has_next %}
+                <a href="?page={{ patients.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}"
+                   class="px-3 py-2 bg-gray-700 text-white hover:bg-gray-600">
+                    Next
+                </a>
+                <a href="?page={{ patients.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}"
+                   class="px-3 py-2 bg-gray-700 text-white rounded-r-md hover:bg-gray-600">
+                    Last &raquo;
+                </a>
+            {% else %}
+                <span class="px-3 py-2 bg-gray-800 text-gray-500 cursor-not-allowed">
+                    Next
+                </span>
+                <span class="px-3 py-2 bg-gray-800 text-gray-500 rounded-r-md cursor-not-allowed">
+                    Last &raquo;
+                </span>
+            {% endif %}
+        </nav>
+    </div>
+    {% endif %}
+
+
+</div>
+{% endblock %}

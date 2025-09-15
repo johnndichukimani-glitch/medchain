@@ -1,0 +1,159 @@
+{% extends 'records/base.html' %}
+
+{% block title %}Verify Claim #{{ claim.id }}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-4xl mx-auto">
+        {% if messages %}
+        <div class="mb-6">
+            {% for message in messages %}
+                <div class="p-4 mb-4 rounded-md {% if message.tags == 'success' %}bg-green-800 text-green-100{% elif message.tags == 'error' %}bg-red-800 text-red-100{% else %}bg-blue-800 text-blue-100{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="bg-gray-800 rounded-lg shadow-lg overflow-hidden">
+            <div class="bg-blue-600 px-6 py-4">
+                <h4 class="text-xl font-bold text-white">Verify Medical Records for Claim #{{ claim.id }}</h4>
+            </div>
+            <div class="p-6">
+                <div class="bg-blue-900/50 text-blue-100 p-4 rounded-lg mb-6">
+                    <div class="flex items-start">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <p>As a medical professional, you are being asked to verify the medical records attached to this claim. This verification is crucial for the insurance provider to process the claim.</p>
+                    </div>
+                </div>
+
+                <!-- Claim Summary -->
+                <div class="bg-gray-700 rounded-lg overflow-hidden mb-6">
+                    <div class="bg-gray-600 px-4 py-3">
+                        <h5 class="text-lg font-medium text-white">Claim Summary</h5>
+                    </div>
+                    <div class="p-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <p class="text-sm text-gray-400 mb-1">Patient</p>
+                                <p class="font-bold text-white">{{ claim.patient.get_full_name }}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-400 mb-1">Insurance Provider</p>
+                                <p class="font-bold text-white">{{ claim.insurance_provider }}</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <p class="text-sm text-gray-400 mb-1">Claim Amount</p>
+                                <p class="font-bold text-white">${{ claim.amount }}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-400 mb-1">Status</p>
+                                <p><span class="px-2 py-1 rounded-full bg-yellow-600 text-yellow-100 text-xs font-medium">{{ claim.status }}</span></p>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <p class="text-sm text-gray-400 mb-1">Description</p>
+                            <p class="text-gray-200">{{ claim.description }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Medical Records Verification -->
+                <form method="post" action="">
+                    {% csrf_token %}
+                    <h5 class="text-lg font-medium text-white mb-4">Medical Records to Verify</h5>
+
+                    {% if medical_records %}
+                        {% for record in medical_records %}
+                        <div class="bg-gray-700 rounded-lg mb-4">
+                            <div class="p-4">
+                                <div class="flex flex-col md:flex-row md:justify-between md:items-start mb-4">
+                                    <div>
+                                        <h5 class="text-white font-medium mb-1">{{ record.diagnosis }}</h5>
+                                        <p class="text-gray-400 text-sm">Created: {{ record.record_date|date:"F d, Y" }}</p>
+                                    </div>
+                                    <a href="{% url 'records:download_record' record.id %}" class="mt-2 md:mt-0 inline-block px-3 py-1 bg-transparent border border-blue-500 text-blue-400 rounded hover:bg-blue-900/30 transition">View Full Record</a>
+                                </div>
+
+                                <div class="mb-4">
+                                    <p class="font-medium text-gray-300 mb-1">Procedure</p>
+                                    <p class="text-gray-200">{{ record.procedure }}</p>
+                                </div>
+
+                                <div class="mb-4">
+                                    <p class="font-medium text-gray-300 mb-1">Notes</p>
+                                    <p class="text-gray-200">{{ record.notes|truncatewords:50 }}</p>
+                                </div>
+
+                                <div class="flex items-center mb-2">
+                                    <input class="w-4 h-4 bg-gray-600 border-gray-500 rounded focus:ring-blue-500 focus:ring-2"
+                                           type="checkbox"
+                                           name="verified_records"
+                                           value="{{ record.id }}"
+                                           id="record_{{ record.id }}"
+                                           {% if record.id|stringformat:'s' in form.verified_records.value|default:'' %}checked{% endif %}>
+                                    <label class="ml-2 font-medium text-white" for="record_{{ record.id }}">
+                                        I verify that this medical record is accurate and related to the claim
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% if form.verified_records.errors %}
+                        <div class="text-red-400 mb-4">
+                            {{ form.verified_records.errors }}
+                        </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="bg-yellow-900/50 text-yellow-100 p-4 rounded-lg mb-6">
+                            <div class="flex items-start">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                </svg>
+                                <p>No medical records attached to this claim.</p>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-6">
+                        <label for="{{ form.doctor_notes.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">
+                            Verification Notes
+                        </label>
+                        <textarea
+                            class="w-full px-4 py-2 rounded-md bg-gray-700 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-gray-100"
+                            name="doctor_notes"
+                            id="{{ form.doctor_notes.id_for_label }}"
+                            rows="5"
+                            placeholder="Add any additional information that might be helpful for the insurance provider."
+                        >{{ form.doctor_notes.value|default:'' }}</textarea>
+                        <div class="mt-1 text-sm text-gray-400">{{ form.doctor_notes.help_text }}</div>
+                        {% if form.doctor_notes.errors %}
+                        <div class="text-red-400 mt-1">
+                            {{ form.doctor_notes.errors }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="bg-yellow-900/50 text-yellow-100 p-4 rounded-lg mb-6">
+                        <div class="flex items-start">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                            </svg>
+                            <p>By verifying these records, you are confirming their accuracy and relevance to this insurance claim.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col md:flex-row md:justify-end space-y-3 md:space-y-0 md:space-x-3">
+                        <a href="{% url 'insurance:claims' %}" class="px-4 py-2 bg-gray-700 text-gray-200 rounded-md hover:bg-gray-600 transition text-center">Cancel</a>
+                        <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition text-center">Submit Verification</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

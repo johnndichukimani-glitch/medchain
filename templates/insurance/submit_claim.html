@@ -1,0 +1,182 @@
+{% extends 'records/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Submit Insurance Claim{% endblock %}
+
+{% block content %}
+<div class="bg-gray-900 text-gray-100 py-8">
+    <div class="container mx-auto px-4">
+        <h2 class="text-2xl font-bold text-white mb-6 flex items-center">
+            <i class="fas fa-file-medical-alt text-indigo-400 mr-3"></i>
+            Submit Insurance Claim
+        </h2>
+
+        <div class="flex flex-col lg:flex-row gap-6">
+
+            <div class="lg:w-1/4 order-2 lg:order-1">
+                <div class="rounded-xl shadow-xl overflow-hidden  sticky top-6">
+
+
+                    <h5 class="text-lg font-bold mb-4 flex items-center">
+                        <i class="fas fa-tasks text-indigo-400 mr-2"></i>
+                        Claim Process
+                    </h5>
+                    <div class="relative">
+                        <div class="absolute left-5 inset-y-0 border-l-2 border-gray-600"></div>
+                        <div class="space-y-6">
+                            <div class="relative flex items-start">
+                                <div class="flex items-center justify-center w-10 h-10 rounded-full bg-indigo-600 text-white border-2 border-gray-700 z-10">
+                                    <h1>1</h1>
+                                </div>
+                                <div class="ml-4">
+                                    <h6 class="text-indigo-400 font-medium">Submit Claim</h6>
+                                    <p class="text-gray-400 text-sm mt-1">Fill out this form with all necessary information</p>
+                                </div>
+                            </div>
+                            <div class="relative flex items-start">
+                                <div class="flex items-center justify-center w-10 h-10 rounded-full bg-gray-700 text-gray-400 border-2 border-gray-700 z-10">
+                                    <h1>2</h1>
+                                </div>
+                                <div class="ml-4">
+                                    <h6 class="text-gray-300 font-medium">Doctor Verification</h6>
+                                    <p class="text-gray-400 text-sm mt-1">Your doctor will verify the medical details</p>
+                                </div>
+                            </div>
+                            <div class="relative flex items-start">
+                                <div class="flex items-center justify-center w-10 h-10 rounded-full bg-gray-700 text-gray-400 border-2 border-gray-700 z-10">
+                                    <h1>3</h1>
+                                </div>
+                                <div class="ml-4">
+                                    <h6 class="text-gray-300 font-medium">Insurance Review</h6>
+                                    <p class="text-gray-400 text-sm mt-1">Insurance provider reviews your claim</p>
+                                </div>
+                            </div>
+                            <div class="relative flex items-start">
+                                <div class="flex items-center justify-center w-10 h-10 rounded-full bg-gray-700 text-gray-400 border-2 border-gray-700 z-10">
+                                    <h1>4</h1>
+                                </div>
+                                <div class="ml-4">
+                                    <h6 class="text-gray-300 font-medium">Claim Resolution</h6>
+                                    <p class="text-gray-400 text-sm mt-1">Your claim is approved or rejected</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+
+
+            <div class="lg:w-3/4 order-1 lg:order-2">
+                <div class="bg-gray-800 rounded-xl shadow-xl overflow-hidden ">
+
+                    <div class="p-6">
+                        <form method="post">
+                            {% csrf_token %}
+
+                            <!-- Two column layout for form on medium+ screens -->
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <!-- Insurance Provider -->
+                                <div class="mb-5">
+                                    <label for="insurance_provider" class="block text-gray-300 mb-2 font-medium">
+                                        Insurance Provider
+                                    </label>
+                                    <select
+                                        name="insurance_provider"
+                                        id="insurance_provider"
+                                        class="bg-gray-900 text-gray-100  rounded-lg w-full p-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                        required
+                                    >
+                                        <option value="">Select your insurance provider</option>
+                                        {% for provider in insurance_providers %}
+                                        <option value="{{ provider.id }}">{{ provider.get_full_name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <!-- Claim Amount -->
+                                <div class="mb-5">
+                                    <label for="amount" class="block text-gray-300 mb-2 font-medium">
+                                        Claim Amount ($)
+                                    </label>
+                                    <input
+                                        type="number"
+                                        min="0.00"
+                                        step="0.01"
+                                        name="amount"
+                                        id="amount"
+                                        class="bg-gray-900 text-gray-100  rounded-lg w-full p-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                        required
+                                    >
+                                </div>
+                            </div>
+
+                            <!-- Description (full width) -->
+                            <div class="mb-5">
+                                <label for="description" class="block text-gray-300 mb-2 font-medium">
+                                    Description of Claim
+                                </label>
+                                <textarea
+                                    name="description"
+                                    id="description"
+                                    rows="4"
+                                    class="bg-gray-900 text-gray-100 rounded-lg w-full p-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                    required
+                                ></textarea>
+                                <p class="text-gray-400 text-sm mt-1">Please provide details about the medical expenses you're claiming.</p>
+                            </div>
+
+                            <!-- Medical Records -->
+                            <div class="mb-5">
+                                <label class="block text-gray-300 mb-2 font-medium">
+                                    <i class="fas fa-clipboard-list mr-2 text-indigo-400"></i>Select Relevant Medical Records
+                                </label>
+                                <div class="records-container bg-gray-900  rounded-lg p-4 max-h-64 overflow-y-auto">
+                                    {% if records %}
+                                        <div class="grid md:grid-cols-2 gap-2">
+                                            {% for record in records %}
+                                            <div class="flex items-start p-2 hover:bg-gray-600 rounded transition-colors duration-200">
+                                                <input
+                                                    class="mt-1 h-4 w-4 text-indigo-600 rounded border-gray-500 focus:ring-indigo-500"
+                                                    type="checkbox"
+                                                    name="records"
+                                                    value="{{ record.id }}"
+                                                    id="record_{{ record.id }}"
+                                                >
+                                                <label class="ml-2 block text-gray-300" for="record_{{ record.id }}">
+                                                    <span class="font-medium">{{ record.title }}</span>
+                                                    <span class="text-gray-400 text-sm block"> ({{ record.record_date|date:"M d, Y" }})</span>
+                                                </label>
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        <p class="text-gray-400">You don't have any medical records to attach to this claim.</p>
+                                    {% endif %}
+                                </div>
+                                <p class="text-gray-400 text-sm mt-1">Select all records that are relevant to this claim.</p>
+                            </div>
+
+                            <div class="flex flex-wrap justify-end mt-6 gap-3">
+                                <a
+                                    href="{% url 'insurance:claims' %}"
+                                    class="px-5 py-2 bg-gray-700 hover:bg-gray-600 text-gray-300 rounded-lg border border-gray-600 transition duration-200 flex items-center"
+                                >
+                                    </i>Cancel
+                                </a>
+                                <button
+                                    type="submit"
+                                    class="px-5 py-2 bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg shadow-lg transition duration-200 flex items-center"
+                                >
+                                    Submit Claim
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

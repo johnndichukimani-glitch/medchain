@@ -1,0 +1,256 @@
+{% extends 'records/base.html' %}
+
+{% block title %}Admin Dashboard - MedChain{% endblock %}
+
+{% block extra_head %}
+<!-- Include Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-xl font-bold text-white mb-6">Admin Dashboard</h1>
+
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+
+        <div class="bg-gray-800 rounded-lg shadow-md overflow-hidden border-l-4 border-teal-200">
+            <div class="px-4 py-2 text-blue-100 font-medium">Total Users</div>
+            <div class="px-4 py-4">
+                <h5 class="text-2xl font-bold text-white">{{ total_users }}</h5>
+            </div>
+        </div>
+
+
+        <div class="bg-gray-800 rounded-lg shadow-md overflow-hidden border-l-4 border-blue-80">
+            <div class="px-4 py-2 text-green-100 font-medium">Patients</div>
+            <div class="px-4 py-4">
+                <h5 class="text-2xl font-bold text-white">{{ patients }}</h5>
+            </div>
+        </div>
+
+
+        <div class="bg-gray-800 rounded-lg shadow-md overflow-hidden border-l-4 border-purple-400">
+            <div class="px-4 py-2  text-cyan-100 font-medium">Doctors</div>
+            <div class="px-4 py-4">
+                <h5 class="text-2xl font-bold text-white">{{ doctors }}</h5>
+            </div>
+        </div>
+
+        <div class="bg-gray-800 rounded-lg shadow-md overflow-hidden border-l-4 border-indigo-200">
+            <div class="px-4 py-2 text-indigo-100 font-medium">Insurance Providers</div>
+            <div class="px-4 py-4">
+                <h5 class="text-2xl font-bold text-white">{{ insurance }}</h5>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity & System Status Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+
+
+        <!-- System Status -->
+        <div class="bg-gray-900 rounded-lg shadow-md overflow-hidden">
+            <div class="px-6 py-4 bg-gray-800 text-gray-100 font-medium">
+                System Status
+            </div>
+            <div class="p-4">
+                <div class="mb-4">
+                    <div class="flex justify-between mb-1">
+                        <span class="text-gray-300">Server Load</span>
+                        <span class="text-gray-300">65%</span>
+                    </div>
+                    <div class="w-full bg-gray-700 rounded-full h-2">
+                        <div class="bg-green-500 h-2 rounded-full" style="width: 65%"></div>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <div class="flex justify-between mb-1">
+                        <span class="text-gray-300">Database Usage</span>
+                        <span class="text-gray-300">42%</span>
+                    </div>
+                    <div class="w-full bg-gray-700 rounded-full h-2">
+                        <div class="bg-blue-500 h-2 rounded-full" style="width: 42%"></div>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <div class="flex justify-between mb-1">
+                        <span class="text-gray-300">Memory Usage</span>
+                        <span class="text-gray-300">78%</span>
+                    </div>
+                    <div class="w-full bg-gray-700 rounded-full h-2">
+                        <div class="bg-yellow-500 h-2 rounded-full" style="width: 78%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between mb-1">
+                        <span class="text-gray-300">API Requests</span>
+                        <span class="text-gray-300">93%</span>
+                    </div>
+                    <div class="w-full bg-gray-700 rounded-full h-2">
+                        <div class="bg-red-500 h-2 rounded-full" style="width: 93%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+</div>
+
+<!-- Initialize Charts -->
+<script>
+    // Dark mode chart configuration
+    Chart.defaults.color = '#9ca3af'; // text color
+    Chart.defaults.borderColor = '#374151'; // border color
+
+    // Registration Trends Chart
+    const registrationCtx = document.getElementById('registrationChart').getContext('2d');
+    const registrationChart = new Chart(registrationCtx, {
+        type: 'line',
+        data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+            datasets: [
+                {
+                    label: 'Patients',
+                    data: [65, 72, 86, 81, 93, 108, 120, 134, 128, 142, 156, 168],
+                    borderColor: '#10b981', // green
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    tension: 0.3,
+                    fill: true
+                },
+                {
+                    label: 'Doctors',
+                    data: [28, 32, 36, 38, 42, 45, 46, 48, 51, 54, 56, 60],
+                    borderColor: '#3b82f6', // blue
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    tension: 0.3,
+                    fill: true
+                },
+                {
+                    label: 'Insurance',
+                    data: [15, 16, 18, 19, 20, 22, 24, 25, 28, 30, 32, 34],
+                    borderColor: '#f59e0b', // amber
+                    backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                    tension: 0.3,
+                    fill: true
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                title: {
+                    display: true,
+                    text: 'User Registration by Month'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(75, 85, 99, 0.2)'
+                    }
+                },
+                x: {
+                    grid: {
+                        color: 'rgba(75, 85, 99, 0.2)'
+                    }
+                }
+            }
+        }
+    });
+
+    // User Type Distribution Chart
+    const userTypeCtx = document.getElementById('userTypeChart').getContext('2d');
+    const userTypeChart = new Chart(userTypeCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Patients', 'Doctors', 'Insurance Providers', 'Admins'],
+            datasets: [{
+                data: [{{ patients }}, {{ doctors }}, {{ insurance }}],
+                backgroundColor: [
+                    'rgba(16,185,129,0.74)',
+                    'rgba(59,130,246,0.8)',
+                    'rgba(245,158,11,0.75)',
+                    'rgba(139,92,246,0.77)'
+                ],
+                borderWidth: 2,
+                borderColor: '#1f2937'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'right',
+                },
+                title: {
+                    display: true,
+                    text: 'User Type Distribution'
+                }
+            },
+            cutout: '60%'
+        }
+    });
+
+    // Record Types Distribution Chart
+    const recordTypesCtx = document.getElementById('recordTypesChart').getContext('2d');
+    const recordTypesChart = new Chart(recordTypesCtx, {
+        type: 'bar',
+        data: {
+            labels: ['General Checkup', 'Specialist Visit', 'Lab Results', 'Imaging', 'Prescription', 'Surgery', 'Other'],
+            datasets: [{
+                label: 'Number of Records',
+                data: [{{ record_types.checkup|default:0 }},
+                       {{ record_types.specialist|default:0 }},
+                       {{ record_types.lab|default:0 }},
+                       {{ record_types.imaging|default:0 }},
+                       {{ record_types.prescription|default:0 }},
+                       {{ record_types.surgery|default:0 }},
+                       {{ record_types.other|default:0 }}],
+                backgroundColor: [
+                    'rgba(59, 130, 246, 0.5)', // blue
+                    'rgba(16, 185, 129, 0.5)', // green
+                    'rgba(245, 158, 11, 0.5)', // amber
+                    'rgba(139, 92, 246, 0.5)', // purple
+                    'rgba(239, 68, 68, 0.5)',  // red
+                    'rgba(20, 184, 166, 0.5)', // teal
+                    'rgba(107, 114, 128, 0.5)' // gray
+                ],
+                borderColor: '#1f2937',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                title: {
+                    display: true,
+                    text: 'Distribution of Medical Record Types'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(75, 85, 99, 0.2)'
+                    }
+                },
+                x: {
+                    grid: {
+                        color: 'rgba(75, 85, 99, 0.2)'
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "records/base.html" %}
+
+{% block title %}Provider - Verify Medical Record{% endblock %}
+
+{% block role_indicator %}Provider Portal{% endblock %}
+
+{% block dashboard_link %}{% url 'records:doctor_dashboard' %}{% endblock %}
+
+{% block page_title %}Verify Patient Medical Record{% endblock %}
+
+{% block page_description %}
+    Confirm the authenticity and integrity of patient medical records stored on the blockchain.
+    This verification ensures that the records you're accessing are genuine and unaltered.
+{% endblock %}
+
+{% block content %}
+    {{ block.super }}
+
+    {% if verification_performed and verification_result.verified and record %}
+    <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
+        <h3 class="text-xl font-semibold text-white mb-4">Clinical Implications</h3>
+        <div class="space-y-4 text-gray-300">
+            <p>
+                <span class="font-medium text-green-400">✓ Verified for clinical use:</span>
+                This record has been cryptographically verified and can be relied upon for clinical decision-making.
+            </p>
+            <p>
+                <span class="font-medium text-green-400">✓ Audit trail intact:</span>
+                The blockchain timestamp provides proof of when this record was created and last modified.
+            </p>
+            <p>
+                <span class="font-medium text-green-400">✓ Regulatory compliance:</span>
+                This verification helps satisfy requirements for maintaining authentic patient records.
+            </p>
+        </div>
+
+        <div class="mt-6">
+            <a href="{% url 'records:view_record' record.id %}" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                View Full Record
+            </a>
+        </div>
+    </div>
+    {% endif %}
+{% endblock %}

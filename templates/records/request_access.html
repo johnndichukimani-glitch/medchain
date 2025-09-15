@@ -1,0 +1,69 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Request Access to Medical Record{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Request Access to Medical Record</h2>
+    
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4>Record Information</h4>
+        </div>
+        <div class="card-body">
+            <p><strong>Title:</strong> {{ record.title }}</p>
+            <p><strong>Record Type:</strong> {{ record.get_record_type_display }}</p>
+            <p><strong>Patient:</strong> {{ record.patient.get_full_name }}</p>
+            <p><strong>Created:</strong> {{ record.created_at|date:"F j, Y" }}</p>
+            <p><strong>Description:</strong> {{ record.description }}</p>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h4>Access Request</h4>
+        </div>
+        <div class="card-body">
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div class="form-group mb-3">
+                    <label for="reason">Reason for Access</label>
+                    <textarea class="form-control" id="reason" name="reason" rows="3" required></textarea>
+                    <small class="form-text text-muted">Please provide a specific reason why you need access to this medical record.</small>
+                </div>
+                
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="consent" name="consent" required>
+                    <label class="form-check-label" for="consent">
+                        I acknowledge that my request and all subsequent access to this record will be permanently recorded on the blockchain and is subject to audit.
+                    </label>
+                </div>
+                
+                <div class="alert alert-info">
+                    <p><strong>Important:</strong></p>
+                    <ul>
+                        <li>This request will be sent directly to the patient for approval</li>
+                        <li>The patient will be notified of your request</li>
+                        <li>If approved, your access will be recorded on the blockchain</li>
+                        <li>Unauthorized access attempts are logged and may be reported</li>
+                    </ul>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Submit Access Request</button>
+                <a href="{% url 'doctor:dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

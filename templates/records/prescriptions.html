@@ -1,0 +1,130 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+{% block dashboard_main_header_title %}Prescriptions{% endblock %}
+{% block content %}
+<section id="prescriptions-section" class="page-section">
+    <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+        <div class="flex justify-between items-center mb-6">
+
+            <div class="flex space-x-2">
+                <button class="px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-lg text-sm">
+                    <i class="fas fa-print mr-1"></i> Print All
+                </button>
+            </div>
+        </div>
+
+        <!-- Active Prescriptions -->
+        {% if active_prescriptions %}
+            <h4 class="font-medium mb-4">Active Prescriptions</h4>
+            <div class="space-y-4 mb-8">
+                {% for prescription in active_prescriptions %}
+                    <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-all">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="font-medium">{{ prescription.medication }} {{ prescription.dosage }}</p>
+                                <p class="text-sm text-gray-500">{{ prescription.instructions }}</p>
+                                <div class="flex items-center mt-2">
+                                    <div class="flex items-center mr-4">
+                                        <i class="fas fa-user-md text-gray-400 mr-1"></i>
+                                        <span class="text-sm">
+                                            {% if prescription.prescriber %}
+                                                Dr. {{ prescription.prescriber.user.get_full_name }}
+                                            {% else %}
+                                                Unknown Prescriber
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <i class="fas fa-calendar-alt text-gray-400 mr-1"></i>
+                                        <span class="text-sm">
+                                            Prescribed: {{ prescription.prescribed_date|date:"M d, Y" }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="mt-2 text-sm">
+                                    {% if prescription.refills_remaining > 2 %}
+                                        <span class="text-green-500">Refills: {{ prescription.refills_remaining }} remaining</span>
+                                    {% elif prescription.refills_remaining > 0 %}
+                                        <span class="text-yellow-500">Refills: {{ prescription.refills_remaining }} remaining</span>
+                                    {% else %}
+                                        <span class="text-red-500">No refills remaining</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="text-blue-500 hover:bg-blue-50 p-2 rounded">
+                                    <i class="fas fa-print"></i>
+                                </button>
+                                <button class="text-blue-500 hover:bg-blue-50 p-2 rounded">
+                                    <i class="fas fa-share-alt"></i>
+                                </button>
+                                <button class="text-gray-500 hover:bg-gray-100 p-2 rounded">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-gray-500 mb-8">No active prescriptions.</p>
+        {% endif %}
+
+        <!-- Past Prescriptions -->
+        {% if past_prescriptions %}
+            <h4 class="font-medium mb-4">Past Prescriptions</h4>
+            <div class="space-y-4">
+                {% for prescription in past_prescriptions %}
+                    <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-all opacity-75">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="font-medium">{{ prescription.medication }} {{ prescription.dosage }}</p>
+                                <p class="text-sm text-gray-500">{{ prescription.instructions }}</p>
+                                <div class="flex items-center mt-2">
+                                    <div class="flex items-center mr-4">
+                                        <i class="fas fa-user-md text-gray-400 mr-1"></i>
+                                        <span class="text-sm">
+                                            {% if prescription.prescriber %}
+                                                Dr. {{ prescription.prescriber.user.get_full_name }}
+                                            {% else %}
+                                                Unknown Prescriber
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <i class="fas fa-calendar-alt text-gray-400 mr-1"></i>
+                                        <span class="text-sm">
+                                            Prescribed: {{ prescription.prescribed_date|date:"M d, Y" }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="mt-2 text-sm">
+                                    <span class="text-gray-500">
+                                        {% if prescription.prescription_status == 'COMPLETED' %}
+                                            Completed on {{ prescription.last_refill_date|date:"M d, Y" }}
+                                        {% elif prescription.prescription_status == 'EXPIRED' %}
+                                            Expired
+                                        {% else %}
+                                            Past Prescription
+                                        {% endif %}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="text-blue-500 hover:bg-blue-50 p-2 rounded">
+                                    <i class="fas fa-print"></i>
+                                </button>
+                                <button class="text-gray-500 hover:bg-gray-100 p-2 rounded">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-gray-500">No past prescriptions.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

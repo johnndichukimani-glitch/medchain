@@ -1,0 +1,43 @@
+{% extends 'records/base.html' %}
+
+{% block content %}
+<div class="p-6 bg-gray-800 min-h-screen">
+    <h1 class="text-3xl font-bold mb-6">Access Requests</h1>
+
+    <div class="bg-gray-900 p-6 rounded-lg shadow-md">
+        <table class="w-full text-left">
+            <thead>
+                <tr class="border-b border-gray-700">
+                    <th class="py-2">Patient</th>
+                    <th class="py-2">Status</th>
+                    <th class="py-2">Request Date</th>
+                    <th class="py-2">Purpose</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-700">
+                {% for request in access_requests %}
+                <tr class="border-b hover:bg-gray-700">
+                    <td class="py-4">{{ request.patient.get_full_name }}</td>
+                    <td class="py-4">
+                        {% if request.status == 'PENDING' %}
+                            <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-sm">Pending</span>
+                        {% elif request.status == 'APPROVED' %}
+                            <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-sm">Approved</span>
+                        {% elif request.status == 'REJECTED' %}
+                            <span class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-sm">Rejected</span>
+                        {% elif request.status == 'REVOKED' %}
+                            <span class="bg-gray-100 text-gray-800 px-2 py-1 rounded-full text-sm">Revoked</span>
+                        {% endif %}
+                    </td>
+                    <td class="py-4">{{ request.date_requested }}</td>
+                    <td class="py-4">{{ request.purpose }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+
+</div>
+
+{% endblock %}

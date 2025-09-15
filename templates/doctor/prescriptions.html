@@ -1,0 +1,200 @@
+{% extends 'records/base.html' %}
+
+{% block content %}
+<div class="p-6 min-h-screen rounded-lg shadow-xl">
+    <div class="flex justify-between items-center mb-8">
+        <h1 class="text-xl text-violet-500 font-bold text-white">Prescriptions</h1>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="bg-gray-900/60 rounded-xl mb-6 backdrop-blur-sm">
+        <form method="get" id="filter-form" class="flex flex-col md:flex-row gap-4 items-end">
+            <div class="flex-1">
+                <label for="search" class="block text-sm font-medium text-gray-300 mb-1">Search Patient</label>
+                <input type="text" name="search" id="search" placeholder="Enter patient name"
+                    class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+            </div>
+            <div class="w-full md:w-auto">
+                <label for="status-filter" class="block text-sm font-medium text-gray-300 mb-1">Status</label>
+                <select name="status" id="status-filter" class="w-full md:w-48 bg-gray-800 border border-gray-700 text-white rounded-lg p-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+                    <option value="">All Statuses</option>
+                    {% for status in statuses %}
+                    <option value="{{ status.0 }}" {% if request.GET.status == status.0 %}selected{% endif %}>{{ status.1 }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="w-full md:w-auto">
+                <label for="date-filter" class="block text-sm font-medium text-gray-300 mb-1">Date Range</label>
+                <select name="date_range" id="date-filter" class="w-full md:w-48 bg-gray-800 border border-gray-700 text-white rounded-lg p-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+                    <option value="">All Dates</option>
+                    <option value="today" {% if request.GET.date_range == 'today' %}selected{% endif %}>Today</option>
+                    <option value="week" {% if request.GET.date_range == 'week' %}selected{% endif %}>This Week</option>
+                    <option value="month" {% if request.GET.date_range == 'month' %}selected{% endif %}>This Month</option>
+                </select>
+            </div>
+            <div class="flex gap-2">
+                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition duration-200">
+                    Apply Filters
+                </button>
+                <button type="reset" id="reset-filters" class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition duration-200">
+                    Reset
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Prescriptions Table -->
+    <div class="my-12 overflow-x-auto">
+        <table class="w-full bg-gray-900 text-white rounded-xl overflow-hidden">
+            <thead class="bg-gray-800 text-left">
+                <tr>
+                    <th class="px-6 py-3 text-sm font-medium">Patient Name</th>
+                    <th class="px-6 py-3 text-sm font-medium">Status</th>
+                    <th class="px-6 py-3 text-sm font-medium">Date</th>
+                    <th class="px-6 py-3 text-sm font-medium">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-800">
+                {% if prescriptions %}
+                    {% for prescription in prescriptions %}
+                    <tr class="hover:bg-gray-800/50 transition duration-150">
+                        <td class="px-6 py-4">{{ prescription.patient.get_full_name }}</td>
+                        <td class="px-6 py-4">
+                            <span class="status-badge {{ prescription.prescription_status|lower }}-status px-3 py-1 rounded-full text-sm font-medium">
+                                {{ prescription.get_prescription_status_display }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4">{{ prescription.record_date }}</td>
+
+                        <td class="px-6 py-4">
+                            <a href="#" class="view-prescription text-blue-500 hover:text-blue-400 transition font-medium text-sm" data-id="{{ prescription.id }}">
+                                View Details
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="px-6 py-12 text-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto text-gray-500 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            <h3 class="text-xl font-medium text-gray-300 mb-2">No Prescriptions Found</h3>
+                            <p class="text-gray-500">No prescriptions match your current filters or there are no prescriptions in the system.</p>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if prescriptions.has_other_pages %}
+    <div class="flex justify-center mt-8">
+        <div class="inline-flex rounded-md shadow-sm">
+            <a href="?page=1{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}"
+                class="px-4 py-2 bg-gray-800 text-white rounded-l-md border border-gray-700 hover:bg-gray-700 {% if prescriptions.number == 1 %}opacity-50 cursor-not-allowed{% endif %}">
+                First
+            </a>
+            {% if prescriptions.has_previous %}
+            <a href="?page={{ prescriptions.previous_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}"
+                class="px-4 py-2 bg-gray-800 text-white border-t border-b border-gray-700 hover:bg-gray-700">
+                Previous
+            </a>
+            {% endif %}
+
+            <span class="px-4 py-2 bg-blue-600 text-white border border-blue-700">
+                {{ prescriptions.number }} of {{ prescriptions.paginator.num_pages }}
+            </span>
+
+            {% if prescriptions.has_next %}
+            <a href="?page={{ prescriptions.next_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}"
+                class="px-4 py-2 bg-gray-800 text-white border-t border-b border-gray-700 hover:bg-gray-700">
+                Next
+            </a>
+            {% endif %}
+            <a href="?page={{ prescriptions.paginator.num_pages }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}"
+                class="px-4 py-2 bg-gray-800 text-white rounded-r-md border border-gray-700 hover:bg-gray-700 {% if prescriptions.number == prescriptions.paginator.num_pages %}opacity-50 cursor-not-allowed{% endif %}">
+                Last
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Prescription Detail Modal -->
+<div id="prescription-modal" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 hidden">
+    <div class="bg-gray-900 rounded-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <div class="border-b border-gray-800 p-5 flex justify-between items-center sticky top-0 bg-gray-900 z-10">
+            <h3 class="text-xl font-bold text-white">Prescription Details</h3>
+            <button id="close-modal" class="text-gray-400 hover:text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <div id="prescription-content" class="p-5">
+            <!-- Content will be loaded dynamically -->
+        </div>
+        <div class="border-t border-gray-800 p-5 flex justify-end gap-3">
+            <button id="print-prescription" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition">
+                Print
+            </button>
+            <button id="close-modal-btn" class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition">
+                Close
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+    .status-badge {
+        background-color: rgba(156, 163, 175, 0.2);
+        color: rgb(156, 163, 175);
+    }
+    .active-status {
+        background-color: rgba(16, 185, 129, 0.2);
+        color: rgb(16, 185, 129);
+    }
+    .pending-status {
+        background-color: rgba(245, 158, 11, 0.2);
+        color: rgb(245, 158, 11);
+    }
+    .completed-status {
+        background-color: rgba(59, 130, 246, 0.2);
+        color: rgb(59, 130, 246);
+    }
+    .expired-status {
+        background-color: rgba(239, 68, 68, 0.2);
+        color: rgb(239, 68, 68);
+    }
+</style>
+
+<script>
+ document.addEventListener('DOMContentLoaded', function() {
+    // Filter form handling
+    const resetButton = document.getElementById('reset-filters');
+    if (resetButton) {
+        resetButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            window.location.href = window.location.pathname;
+        });
+    }
+
+    // View prescription buttons
+    const viewButtons = document.querySelectorAll('.view-prescription');
+
+    viewButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            const prescriptionId = this.getAttribute('data-id');
+
+            // Redirect to the prescription detail page
+            window.location.href = `/doctor/prescriptions/${prescriptionId}/`;
+        });
+    });
+
+    // No need for modal code since we're redirecting to a separate page
+});
+</script>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends 'records/base.html' %}
+{% load static %}
+
+{% block title %}Doctor Dashboard{% endblock %}
+
+{% block content %}
+<div class="bg-gray-900 text-gray-100 min-h-screen">
+    <div class="container mx-auto py-8 px-4">
+        <!-- Dashboard Header -->
+        <div class="mb-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+                <div class="mb-4 md:mb-0">
+                    <h1 class="text-2xl md:text-3xl font-bold text-white">Welcome, Dr. <span class="text-teal-500">{{ user.last_name }}</span></h1>
+                    <p class="text-gray-400 mt-2">Blockchain-secured medical records management</p>
+                </div>
+                <div class="py-2 px-4 bg-gray-800 rounded-lg flex items-center text-sm border-l-4 border-blue-500">
+                    <svg class="w-5 h-5 mr-2 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span>ETH Address: <span class="font-mono text-indigo-400">{{ user_ethereum_address }}</span></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Overview Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            <div class="bg-gray-800 rounded-xl shadow-xl p-6 ">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-gray-400 text-sm mb-1">Total Patients</p>
+                        <h3 class="text-3xl font-bold text-white">{{ patients_count }}</h3>
+                    </div>
+                    <div class="p-3 bg-blue-900/30 rounded-full">
+                        <svg class="w-8 h-8 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gray-800  rounded-xl shadow-xl p-6 ">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-gray-400 text-sm mb-1">Records Verified</p>
+                        <h3 class="text-3xl font-bold text-white">{{ records_count }}</h3>
+
+                    </div>
+                    <div class="p-3 bg-green-900/30 rounded-full">
+                        <svg class="w-8 h-8 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gray-800  rounded-xl shadow-xl p-6 ">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-gray-400 text-sm mb-1">Pending Requests</p>
+                        <h3 class="text-3xl font-bold text-white">{{ pending_requests|length }}</h3>
+
+                    </div>
+                    <div class="p-3 bg-yellow-900/30 rounded-full">
+                        <svg class="w-8 h-8 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+
+
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,169 @@
+{% extends 'records/base.html' %}
+
+{% block content %}
+  <div class="bg-gray-900 text-gray-200 min-h-screen py-5 px-4 md:px-6">
+
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+      <h1 class="text-2xl font-bold text-white flex items-center">
+        <i class="fas fa-file-medical text-blue-500 mr-3"></i>
+        Claim #{{ claim.id }} Details
+      </h1>
+      <div class="flex flex-wrap gap-2">
+        <a href="{% url 'insurance:claims' %}" class="flex items-center px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 rounded-lg transition-colors duration-200 border border-gray-700">
+          <i class="fas fa-arrow-left mr-2"></i>Back to Claims
+        </a>
+        {% if claim.status in 'APPROVED,REJECTED' and claim.blockchain_tx %}
+        <a href="{% url 'insurance:verify_blockchain_record' claim_id=claim.id %}" class="flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors duration-200">
+          <i class="fas fa-certificate mr-2"></i>Verify on Blockchain
+        </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+      <div class="lg:col-span-2 space-y-6">
+
+        <!-- Main claim information card -->
+        <div class="bg-gray-800 rounded-xl shadow-lg overflow-hidden hover:border-gray-600 transition-colors duration-300">
+          <div class="p-6 space-y-6">
+            <!-- Patient & Provider -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="space-y-1">
+                <p class="text-gray-400 text-sm">Patient</p>
+                <p class="font-semibold text-white text-lg">{{ claim.patient.get_full_name }}</p>
+                <p class="text-gray-400 text-sm">ID: {{ claim.patient.id }}</p>
+              </div>
+              <div class="space-y-1">
+                <p class="text-gray-400 text-sm">Insurance Provider</p>
+                <p class="font-semibold text-white text-lg">{{ claim.insurance_provider.get_full_name }}</p>
+                <p class="text-gray-400 text-sm">Policy #: {{ claim.policy_number|default:"N/A" }}</p>
+              </div>
+            </div>
+
+            <!-- Amount & Status -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="space-y-1">
+                <p class="text-gray-400 text-sm">Claim Amount</p>
+                <p class="font-semibold text-lg text-white">${{ claim.amount }}</p>
+                {% if claim.status == 'APPROVED' and claim.approved_amount %}
+                <p class="text-sm text-green-400">
+                  <i class="fas fa-check-circle mr-1"></i> Approved: ${{ claim.approved_amount }}
+                </p>
+                {% endif %}
+              </div>
+              <div class="space-y-1">
+                <p class="text-gray-400 text-sm">Status</p>
+                <p>
+                  {% if claim.status == 'SUBMITTED' %}
+                  <span class="px-3 py-1 bg-yellow-500 bg-opacity-20 text-yellow-400 text-sm rounded-full">
+                    <i class="fas fa-paper-plane mr-1"></i> Submitted
+                  </span>
+                  {% elif claim.status == 'PENDING_VERIFICATION' %}
+                  <span class="px-3 py-1 bg-blue-500 bg-opacity-20 text-blue-400 text-sm rounded-full">
+                    <i class="fas fa-hourglass-half mr-1"></i> Pending Verification
+                  </span>
+                  {% elif claim.status == 'APPROVED' %}
+                  <span class="px-3 py-1 bg-green-500 bg-opacity-20 text-green-400 text-sm rounded-full">
+                    <i class="fas fa-check-circle mr-1"></i> Approved
+                  </span>
+                  {% elif claim.status == 'REJECTED' %}
+                  <span class="px-3 py-1 bg-red-500 bg-opacity-20 text-red-400 text-sm rounded-full">
+                    <i class="fas fa-times-circle mr-1"></i> Rejected
+                  </span>
+                  {% elif claim.status == 'DISPUTED' %}
+                  <span class="px-3 py-1 bg-purple-500 bg-opacity-20 text-purple-400 text-sm rounded-full">
+                    <i class="fas fa-exclamation-circle mr-1"></i> Disputed
+                  </span>
+                  {% elif claim.status == 'CLOSED' %}
+                  <span class="px-3 py-1 bg-gray-500 bg-opacity-20 text-gray-400 text-sm rounded-full">
+                    <i class="fas fa-lock mr-1"></i> Closed
+                  </span>
+                  {% endif %}
+                </p>
+                {% if claim.status == 'REJECTED' and claim.rejection_reason %}
+                <p class="text-sm text-red-400 mt-2">
+                  <i class="fas fa-info-circle mr-1"></i> {{ claim.rejection_reason }}
+                </p>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Dates -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="space-y-1">
+                <p class="text-gray-400 text-sm">Date Submitted</p>
+                <p class="text-gray-200">
+                  <i class="far fa-calendar-alt mr-2 text-teal-500"></i>
+                  {{ claim.date_submitted|date:"F d, Y H:i" }}
+                </p>
+              </div>
+              {% if claim.processed_at %}
+              <div class="space-y-1">
+                <p class="text-gray-400 text-sm">Date Processed</p>
+                <p class="text-gray-200">
+                  <i class="far fa-calendar-check mr-2 text-gray-400"></i>
+                  {{ claim.processed_at|date:"F d, Y H:i" }}
+                </p>
+              </div>
+              {% endif %}
+            </div>
+
+            <!-- Description -->
+            <div class="space-y-2">
+              <p class="text-gray-400 text-sm">Description</p>
+              <div class="p-4 bg-gray-900 rounded-lg">
+                <p class="text-gray-300">{{ claim.description }}</p>
+              </div>
+            </div>
+
+            <!-- Blockchain Information if available -->
+            {% if claim.blockchain_tx %}
+            <div class="space-y-2">
+              <p class="text-gray-400 text-sm">Blockchain Transaction</p>
+              <div class="p-4 bg-gray-900 rounded-lg">
+                <p class="text-gray-300 font-mono text-sm break-all">{{ claim.blockchain_tx }}</p>
+                <p class="text-xs text-gray-400 mt-2">Timestamp: {{ claim.blockchain_timestamp|date:"F d, Y H:i" }}</p>
+              </div>
+            </div>
+            {% endif %}
+
+            <!-- Related Medical Records -->
+            <div class="space-y-3">
+              <div class="flex justify-between items-center">
+                <p class="text-gray-400 text-sm">Related Medical Records</p>
+                <span class="text-xs text-gray-400">{{ records|length }} record(s)</span>
+              </div>
+              {% if records %}
+              <div class="space-y-2">
+                {% for record in records %}
+                <a href="{% url 'records:download_record' record.id %}" class="block">
+                  <div class="p-4 bg-gray-900 rounded-lg hover:border-blue-500 transition-colors duration-200">
+                    <div class="flex justify-between items-start">
+                      <div class="flex items-center">
+                        <i class="fas fa-file-medical text-blue-500 mr-3"></i>
+                        <div>
+                          <h3 class="font-medium text-white">{{ record.title }}</h3>
+                          <p class="text-sm text-gray-400">{{ record.record_type }}</p>
+                        </div>
+                      </div>
+                      <span class="text-xs text-gray-400">{{ record.date_created|date:"M d, Y" }}</span>
+                    </div>
+                  </div>
+                </a>
+                {% endfor %}
+              </div>
+              {% else %}
+              <div class="p-4 bg-gray-900 rounded-lg border border-gray-700 text-gray-400">
+                <i class="fas fa-folder-open mr-2"></i> No medical records attached to this claim.
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      
+    </div>
+  </div>
+{% endblock %}

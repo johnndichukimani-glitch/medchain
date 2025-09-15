@@ -1,0 +1,58 @@
+{% extends 'records/base.html' %}
+
+{% block title %}Share Link Created{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto p-4">
+  <div class="bg-gray-800 rounded-lg shadow-lg p-6">
+    <h1 class="text-2xl font-bold text-gray-100 mb-6">Share Link Created</h1>
+    
+    <div class="mb-6">
+      <h2 class="text-xl text-gray-200">{{ record.title }}</h2>
+      <p class="text-gray-400">{{ record.record_type }} • {{ record.date|date:"F j, Y" }}</p>
+    </div>
+    
+    <div class="mb-6">
+      <p class="text-gray-300 mb-2">Your medical record can now be accessed with this link:</p>
+      <div class="flex">
+        <input type="text" value="{{ share_url }}" readonly id="shareUrl" class="flex-grow bg-gray-700 border border-gray-600 rounded-l-md py-2 px-3 text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <button onclick="copyShareLink()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 rounded-r-md">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+        </button>
+      </div>
+      <div id="copyMessage" class="text-green-400 mt-1 hidden">Link copied to clipboard!</div>
+    </div>
+    
+    <div class="bg-gray-700 p-4 rounded-md mb-6">
+      <p class="text-yellow-400 text-sm flex items-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        This link will expire on {{ expires_at|date:"F j, Y \a\t g:i A" }}
+      </p>
+    </div>
+    
+    <div class="flex justify-between">
+      <a href="#" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-gray-200 rounded-md transition">Back to Record</a>
+      <a href="{% url 'records:share_record_link' record.id %}" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition">Create Another Link</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  function copyShareLink() {
+    const shareUrl = document.getElementById('shareUrl');
+    const copyMessage = document.getElementById('copyMessage');
+    
+    shareUrl.select();
+    document.execCommand('copy');
+    
+    copyMessage.classList.remove('hidden');
+    setTimeout(() => {
+      copyMessage.classList.add('hidden');
+    }, 3000);
+  }
+</script>
+{% endblock %}

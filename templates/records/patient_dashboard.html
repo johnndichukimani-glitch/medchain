@@ -1,0 +1,368 @@
+{% extends 'records/base.html' %}
+
+{% block title %}Patient Dashboard - MedChain{% endblock %}
+
+{% block extra_css %}
+<style>
+    .record-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .record-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+    }
+    .blockchain-address {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        word-break: break-all;
+    }
+    .tooltip {
+        position: relative;
+        display: inline-block;
+    }
+    .tooltip .tooltiptext {
+        visibility: hidden;
+        width: 140px;
+        background-color: #4b5563;
+        color: #fff;
+        text-align: center;
+        border-radius: 6px;
+        padding: 5px;
+        position: absolute;
+        z-index: 1;
+        bottom: 125%;
+        left: 50%;
+        margin-left: -70px;
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+    .tooltip .tooltiptext::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        margin-left: -5px;
+        border-width: 5px;
+        border-style: solid;
+        border-color: #4b5563 transparent transparent transparent;
+    }
+    .tooltip:hover .tooltiptext {
+        visibility: visible;
+        opacity: 1;
+    }
+    .copy-success {
+        background-color: #065f46 !important;
+    }
+    @keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.7); }
+        70% { box-shadow: 0 0 0 10px rgba(79, 70, 229, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+    }
+    .pulse {
+        animation: pulse 1.5s infinite;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-900 text-gray-100">
+    <div class="container mx-auto px-4 py-6">
+
+        <!-- Dashboard Header -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+            <div class="mb-4 md:mb-0">
+                <h1 class="text-2xl md:text-3xl font-bold text-white">Welcome, <span class="text-teal-500">{{ user.get_full_name }}</span></h1>
+                <p class="text-gray-400 mt-2">Manage your medical records securely with Medchain.</p>
+            </div>
+            <div class="flex space-x-3">
+            
+                <button id="connect-wallet" class="flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg shadow-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-opacity-50 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M3 5a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2h-2.22l.123.489.804.804A1 1 0 0113 18H7a1 1 0 01-.707-1.707l.804-.804L7.22 15H5a2 2 0 01-2-2V5zm5.771 7H5V5h10v7H8.771z" clip-rule="evenodd" />
+                    </svg>
+                    Connect Wallet
+                </button>
+            </div>
+        </div>
+
+      <!-- Main Dashboard Content -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 py-6">
+    <!-- Stat Cards Row -->
+    <div class="lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 pb-10">
+        <!-- Total Records Card -->
+        <div class="bg-gray-800 rounded-xl p-4 shadow-lg border-l-4 border-indigo-600">
+            <div class="flex justify-between items-center">
+                <span class="text-gray-400">Total Records</span>
+                <span class="text-2xl font-bold">{{ records|length }}</span>
+            </div>
+        </div>
+        
+        <!-- Pending Requests Card -->
+        <div class="bg-gray-800 rounded-xl p-4 shadow-lg border-l-4 border-yellow-300">
+            <div class="flex justify-between items-center">
+                <span class="text-gray-400">Pending Requests</span>
+                <span class="text-2xl font-bold">{{ pending_requests|length }}</span>
+            </div>
+        </div>
+        
+        <!-- Active Grants Card -->
+        <div class="bg-gray-800 rounded-xl p-4 shadow-lg border-l-4 border-teal-500">
+            <div class="flex justify-between items-center">
+                <span class="text-gray-400">Active Grants</span>
+                <span class="text-2xl font-bold">{{ access_grants|length }}</span>
+            </div>
+        </div>
+        
+        <!-- Insurance Claims Card -->
+        <div class="bg-gray-800 rounded-xl p-4 shadow-lg border-l-4 border-purple-800">
+            <div class="flex justify-between items-center">
+                <span class="text-gray-400">Insurance Claims</span>
+                <span class="text-2xl font-bold">{{ claims|length }}</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Medical Records Section -->
+    <div class="lg:col-span-2 space-y-6">
+        <!-- Recent Records Card -->
+        <div class="bg-gray-800 rounded-xl overflow-hidden shadow-lg">
+            <div class="bg-indigo-900/30 px-4 py-3 flex justify-between items-center items-center">
+                <h2 class="text-white font-semibold flex items-center">
+                    Recent Medical Records
+                </h2>
+                <a href="{% url 'records:my_records' %}" class="btn btn-small text-white bg-indigo-500 text-sm  hover:bg-indigo-600">View All</a>
+            </div>
+
+            <div>
+                {% if records %}
+                    <div class="divide-y divide-gray-700">
+                        {% for record in records|slice:":5" %}
+                            <div class="p-4 hover:bg-gray-700">
+                                <div class="flex justify-between items-start">
+                                    <h3 class="font-medium text-white">{{ record.title }}</h3>
+                                    <span class="text-sm text-gray-400">{{ record.record_date|date:"M d, Y" }}</span>
+                                </div>
+
+                                <div class="mt-2 flex justify-between items-center">
+                                    <span class="bg-indigo-900 text-indigo-300 text-xs font-medium px-2.5 py-0.5 rounded">{{ record.record_type }}</span>
+                                    
+                                    <a href="{% url 'records:view_medical_record' record.id %}" class="inline-flex items-center px-2.5 py-1.5 border border-indigo-500 text-xs font-medium rounded text-indigo-400 bg-transparent hover:bg-indigo-900 hover:bg-opacity-30 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                                            <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
+                                            <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd" />
+                                        </svg>
+                                        View
+                                    </a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="p-4">
+                        <p class="text-gray-400">No medical records found.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recent Transactions Card -->
+        <div class="bg-gray-800 rounded-xl overflow-hidden shadow-lg">
+            <div class="bg-violet-900/30 px-4 py-3">
+                <h2 class="text-white font-semibold flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 01-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                    </svg>
+                    Recent Transactions
+                </h2>
+            </div>
+            <div class="p-4">
+                {% if transactions %}
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-700">
+                            <thead class="bg-gray-700">
+                                <tr>
+                                    <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Type</th>
+                                    <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">TX Hash</th>
+                                    <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-gray-800 divide-y divide-gray-700">
+                                {% for tx in transactions|slice:":5" %}
+                                    <tr class="hover:bg-gray-700 transition-colors">
+                                        <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-300">{{ tx.transaction_type }}</td>
+                                        <td class="px-4 py-2 whitespace-nowrap text-sm">
+                                            <span class="text-blue-400 font-mono truncate block max-w-xs">{{ tx.tx_hash|truncatechars:10 }}</span>
+                                        </td>
+                                        <td class="px-4 py-2 whitespace-nowrap">
+                                            {% if tx.status %}
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-900 text-green-300">
+                                                    Confirmed
+                                                </span>
+                                            {% else %}
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-900 text-yellow-300">
+                                                    Pending
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-gray-400 text-sm">No transactions recorded yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity Section -->
+    <div class="lg:col-span-1 space-y-6">
+        <!-- Recent Activity Log -->
+        <div class="bg-gray-800 rounded-xl overflow-hidden shadow-lg">
+            <div class="bg-teal-300/30 px-4 py-3">
+                <h2 class="text-white font-semibold flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd" />
+                    </svg>
+                    Recent Activity
+                </h2>
+            </div>
+            <div class="p-4">
+                {% if access_logs %}
+                    <div class="relative space-y-2">
+                        <!-- Activity Timeline -->
+                        <div class="absolute left-4 top-0 bottom-0 w-0.5 bg-gray-600"></div>
+
+                        {% for log in access_logs|slice:":5" %}
+                            <div class="relative pl-6">
+                                <div class="absolute left-0 top-1.5 h-3 w-3 rounded-full bg-indigo-500"></div>
+                                <div class="flex justify-between">
+                                    <p class="text-sm text-gray-300">{{ log.action  | lower  }}</p>
+                                    <span class="text-xs text-gray-500">{{ log.timestamp|date:"M d, H:i" }}</span>
+                                </div>
+                                <p class="text-xs text-gray-400">{{ log.description }}</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-gray-400 text-sm">No recent activity.</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Your Ethereum Address -->
+        <div class="bg-gray-800 rounded-xl p-4 shadow-lg">
+            <h2 class="text-sm font-semibold mb-2 text-indigo-300">Your Ethereum Address</h2>
+            <div class="bg-gray-700 p-2 rounded-lg flex items-center overflow-hidden">
+                <span class="text-xs text-gray-300 mr-2 overflow-hidden overflow-ellipsis">{{ user_ethereum_address }}</span>
+                <button class="p-1 bg-gray-600 rounded-md hover:bg-gray-500 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-300" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" />
+                        <path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+    </div>
+</div>
+
+<!-- JavaScript for the dashboard -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Copy to clipboard functionality
+        const copyAddress = document.getElementById('copy-address');
+        const copyTooltip = document.getElementById('copy-tooltip');
+
+        if (copyAddress) {
+            copyAddress.addEventListener('click', function() {
+                const text = this.getAttribute('data-clipboard-text');
+                navigator.clipboard.writeText(text).then(function() {
+                    copyTooltip.classList.remove('hidden');
+                    setTimeout(function() {
+                        copyTooltip.classList.add('hidden');
+                    }, 2000);
+                });
+            });
+        }
+
+        // Copy TX hash functionality
+        const copyTxButtons = document.querySelectorAll('.copy-tx-hash');
+        copyTxButtons.forEach(function(button) {
+            button.addEventListener('click', function() {
+                const text = this.getAttribute('data-clipboard-text');
+                navigator.clipboard.writeText(text).then(function() {
+                    button.textContent = 'Copied!';
+                    setTimeout(function() {
+                        button.textContent = text.substring(0, 12) + '...';
+                    }, 2000);
+                });
+            });
+        });
+
+        // Connect wallet button
+        const connectWalletBtn = document.getElementById('connect-wallet');
+        if (connectWalletBtn) {
+            connectWalletBtn.addEventListener('click', function() {
+                if (window.ethereum) {
+                    window.ethereum.request({ method: 'eth_requestAccounts' })
+                    .then(function(accounts) {
+                        alert('Wallet connected: ' + accounts[0]);
+                        // Here you would typically send this to your backend
+                    })
+                    .catch(function(error) {
+                        alert('Error connecting wallet: ' + error.message);
+                    });
+                } else {
+                    alert('MetaMask is not installed. Please install it to use this feature.');
+                }
+            });
+        }
+
+        // Filter functionality for records
+        const recordFilter = document.getElementById('record-filter');
+        const recordItems = document.querySelectorAll('.record-item');
+
+        if (recordFilter) {
+            recordFilter.addEventListener('change', function() {
+                const filterValue = this.value;
+
+                recordItems.forEach(function(item) {
+                    if (filterValue === 'all' || item.dataset.type === filterValue) {
+                        item.style.display = 'block';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+        }
+
+        // Search functionality
+        const recordSearch = document.getElementById('record-search');
+        if (recordSearch) {
+            recordSearch.addEventListener('input', function() {
+                const searchValue = this.value.toLowerCase();
+
+                recordItems.forEach(function(item) {
+                    const recordText = item.textContent.toLowerCase();
+                    if (recordText.includes(searchValue)) {
+                        item.style.display = 'block';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+        }
+
+        // Theme toggle functionality
+        const themeToggle = document.getElementById('theme-toggle');
+        if (themeToggle) {
+            themeToggle.addEventListener('click', function() {
+                document.body.classList.toggle('light-mode');
+                // Here you would save the preference to localStorage or cookies
+            });
+        }
+    });
+</script>
+{% endblock %}

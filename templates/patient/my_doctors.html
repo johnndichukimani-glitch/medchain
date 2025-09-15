@@ -1,0 +1,71 @@
+{% extends 'dashboard/base.html' %}
+{% block dashboard_main_header_title %}Doctors{% endblock %}
+{% block content %}
+<section id="doctors-section" class="page-section">
+    <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+        <div class="flex justify-between items-center mb-6">
+
+            <a href="{% url 'accounts:select_healthcare_provider' %}" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center">
+                <i class="fas fa-plus mr-2"></i> Add Provider
+            </a>
+        </div>
+
+        <!-- Doctors Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {% for doctor in doctors %}
+            <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-all">
+                <div class="flex">
+                    <div class="bg-blue-100 rounded-full h-16 w-16 flex items-center justify-center mr-4 flex-shrink-0">
+                        <i class="fas fa-user-md text-blue-500 text-xl"></i>
+                    </div>
+                    <div>
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="font-medium">Dr. {{ doctor.user.get_full_name }}</p>
+                                <p class="text-sm text-gray-500">{{ doctor.specialty|default:'Healthcare Provider' }}</p>
+                            </div>
+                            <div class="flex space-x-1">
+                                <a href="#" class="text-blue-500 hover:bg-blue-50 p-1 rounded">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'remove_doctor' doctor.id %}" class="text-red-500 hover:bg-red-50 p-1 rounded"
+                                   onclick="return confirm('Are you sure you want to remove this healthcare provider?');">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            {% if doctor.hospital %}
+                            <p class="text-sm flex items-center">
+                                <i class="fas fa-hospital mr-2 text-gray-400"></i> {{ doctor.hospital }}
+                            </p>
+                            {% endif %}
+                            {% if doctor.user.email %}
+                            <p class="text-sm flex items-center mt-1">
+                                <i class="fas fa-envelope mr-2 text-gray-400"></i> {{ doctor.user.email }}
+                            </p>
+                            {% endif %}
+                        </div>
+                        <div class="mt-3 flex space-x-2">
+                            <button class="px-3 py-1 bg-blue-100 text-blue-600 rounded-full text-xs hover:bg-blue-200">
+                                Message
+                            </button>
+                            <button class="px-3 py-1 bg-green-100 text-green-600 rounded-full text-xs hover:bg-green-200">
+                                Schedule
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-span-full text-center py-8">
+                <p class="text-gray-500">You haven't added any healthcare providers yet.</p>
+                <a href="{% url 'accounts:select_healthcare_provider' %}" class="mt-4 inline-block bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg">
+                    Add Your First Provider
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

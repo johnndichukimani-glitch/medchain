@@ -1,0 +1,211 @@
+{% extends 'records/base.html' %}
+
+{% block title %}Process Claim #{{ claim.id }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-gray-100 py-8 px-4 sm:px-6">
+  <div class="">
+    <!-- Header Section -->
+    <div class="flex justify-between items-center mb-6">
+      <div>
+        <h1 class="text-2xl md:text-3xl font-bold text-white">Insurance Claim</h1>
+        <p class="text-blue-400 text-sm mt-1">Reference #{{ claim.id }}</p>
+      </div>
+      <div class="flex items-center">
+         <a href="{% url 'insurance:claims' %}" class="px-5 py-2.5 text-sm font-medium rounded-lg text-gray-300 bg-gray-700/60 hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 focus:ring-offset-gray-800 transition-colors">
+                <span class="flex items-center">
+                  <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                  </svg>
+                  Back to Claims
+                </span>
+              </a>
+      </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Left Column - Patient & Claim Info -->
+      <div class="lg:col-span-1 space-y-6">
+        <!-- Patient Card -->
+        <div class="bg-gray-800/50 backdrop-blur-sm rounded-2xl shadow-xl overflow-hidden">
+          <div class="bg-gradient-to-r from-blue-600 to-blue-800 px-6 py-4">
+            <h2 class="text-lg font-bold text-white">Patient Information</h2>
+          </div>
+          <div class="p-6">
+            <div class="flex items-center mb-4">
+              <div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white text-xl font-bold">
+                {{ claim.patient.get_full_name|slice:":1" }}
+              </div>
+              <div class="ml-4">
+                <h3 class="text-lg font-semibold text-white">{{ claim.patient.get_full_name }}</h3>
+                <p class="text-sm text-gray-400">Patient ID: {{ claim.patient.id }}</p>
+              </div>
+            </div>
+
+            <div class="space-y-4 mt-6">
+              <div class="bg-gray-700/40 rounded-lg p-4">
+                <p class="text-xs uppercase tracking-wider text-gray-400 mb-1">Claim Amount</p>
+                <p class="text-2xl font-bold text-green-400">${{ claim.amount }}</p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <div class="bg-gray-700/40 rounded-lg p-4">
+                  <p class="text-xs uppercase tracking-wider text-gray-400 mb-1">Date Filed</p>
+                  <p class="text-sm text-white">{{ claim.date_submitted|date:"F d, Y" }}</p>
+                </div>
+                <div class="bg-gray-700/40 rounded-lg p-4">
+                  <p class="text-xs uppercase tracking-wider text-gray-400 mb-1">Claim Type</p>
+                  <p class="text-sm text-white">Medical</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Description Card -->
+        <div class="bg-gray-800/50 backdrop-blur-sm rounded-2xl shadow-xl overflow-hidden">
+          <div class="px-6 py-4 border-b border-gray-700/50">
+            <h2 class="text-lg font-bold text-white">Claim Description</h2>
+          </div>
+          <div class="p-6">
+            <p class="text-gray-300">{{ claim.description }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column - Medical Records & Decision -->
+      <div class="lg:col-span-2 space-y-6">
+        <!-- Medical Records Table -->
+        <div class="bg-gray-800/50 backdrop-blur-sm rounded-2xl shadow-xl overflow-hidden">
+          <div class="px-6 py-4 border-b border-gray-700/50 flex justify-between items-center">
+            <h2 class="text-lg font-bold text-white">Medical Records</h2>
+            <span class="px-3 py-1 bg-blue-900/40 text-blue-300 text-xs font-medium rounded-full">
+              {{ claim.medical_records.count }} Records
+            </span>
+          </div>
+
+          <div class="p-6">
+            {% if claim.medical_records.exists %}
+            <div class="overflow-x-auto">
+              <table class="w-full">
+                <thead>
+                  <tr class="bg-gray-700/30 text-left">
+                    <th class="px-4 py-3 rounded-l-lg text-gray-300 font-medium text-sm">Record Title</th>
+                    <th class="px-4 py-3 text-gray-300 font-medium text-sm">Doctor</th>
+                    <th class="px-4 py-3 text-gray-300 font-medium text-sm">Date</th>
+                    <th class="px-4 py-3 rounded-r-lg text-gray-300 font-medium text-sm text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-700/20">
+                  {% for record in claim.medical_records.all %}
+                  <tr class="group hover:bg-blue-900/10 transition-colors duration-150">
+                    <td class="px-4 py-3 text-white font-medium">{{ record.title }}</td>
+                    <td class="px-4 py-3 text-gray-300">Dr. {{ record.doctor.get_full_name }}</td>
+                    <td class="px-4 py-3 text-gray-400 text-sm">{{ record.date_created|date:"M d, Y" }}</td>
+                    <td class="px-4 py-3 text-right">
+                      <a href="{% url 'records:download_record' record.id %}" class="inline-flex items-center text-blue-400 hover:text-blue-300 group-hover:text-blue-300 transition-colors">
+                        <span class="mr-1">View</span>
+                        <svg class="w-4 h-4 transform transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                      </a>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            {% else %}
+            <div class="flex flex-col items-center justify-center py-10 text-center">
+              <div class="w-20 h-20 rounded-full bg-gray-700/40 flex items-center justify-center mb-4">
+                <svg class="w-10 h-10 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+              </div>
+              <h3 class="text-lg font-medium text-white mb-2">No Records Found</h3>
+              <p class="text-gray-400 max-w-sm">No medical records have been attached to this insurance claim.</p>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Decision Form Card -->
+        <div class="bg-gray-800/50 backdrop-blur-sm rounded-2xl shadow-xl overflow-hidden">
+          <div class="px-6 py-4 border-b border-gray-700/50">
+            <h2 class="text-lg font-bold text-white">Make Your Decision</h2>
+          </div>
+
+          <form method="post" class="p-6">
+            {% csrf_token %}
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+              <label class="group relative block cursor-pointer transition">
+                <input type="radio" name="decision" value="approve" class="peer sr-only" required>
+                <div class="h-full rounded-xl bg-gray-700/40 p-2 ring-2 ring-transparent peer-checked:ring-green-500 peer-checked:bg-green-900/20 transition-all">
+                  <div class="flex items-start mb-4">
+                    <div class="bg-gray-600/60 rounded-full p-2 group-hover:bg-green-800/40 peer-checked:bg-green-500/40 transition-colors">
+                      <svg class="w-6 h-6 text-gray-300 group-hover:text-green-300 peer-checked:text-green-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                      </svg>
+                    </div>
+                  </div>
+                  <h3 class="text-lg font-semibold text-white mb-1 group-hover:text-green-300 peer-checked:text-green-300 transition-colors">Approve Claim</h3>
+                  <p class="text-sm text-gray-400">Process payment to the patient's account</p>
+                </div>
+              </label>
+
+              <label class="group relative block cursor-pointer transition">
+                <input type="radio" name="decision" value="reject" class="peer sr-only">
+                <div class="h-full rounded-xl bg-gray-700/40 p-2 ring-2 ring-transparent peer-checked:ring-red-500 peer-checked:bg-red-900/20 transition-all">
+                  <div class="flex items-start mb-4">
+                    <div class="bg-gray-600/60 rounded-full p-2 group-hover:bg-red-800/40 peer-checked:bg-red-500/40 transition-colors">
+                      <svg class="w-6 h-6 text-gray-300 group-hover:text-red-300 peer-checked:text-red-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                      </svg>
+                    </div>
+                  </div>
+                  <h3 class="text-lg font-semibold text-white mb-1 group-hover:text-red-300 peer-checked:text-red-300 transition-colors">Reject Claim</h3>
+                  <p class="text-sm text-gray-400">Deny the reimbursement request</p>
+                </div>
+              </label>
+            </div>
+
+            <div class="bg-blue-900/20 rounded-lg p-4 flex items-start mb-6 border-l-4 border-yellow-500">
+              <svg class="flex-shrink-0 w-5 h-5 text-yellow-500 mt-0.5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+              <p class="text-sm text-blue-200">
+                This decision will be permanently recorded on the blockchain and cannot be modified later.
+                Please review all information carefully before submitting.
+              </p>
+            </div>
+
+            <div class="flex justify-end space-x-3">
+
+              <button type="submit" class="px-5 py-2.5 text-sm font-medium rounded-lg text-white bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-800 transition-all shadow-lg shadow-blue-500/20">
+                <span class="flex items-center">
+                  Submit Decision
+                  <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                  </svg>
+                </span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer Section -->
+    <div class="mt-6 text-center">
+      <div class="inline-flex items-center px-4 py-2 rounded-full bg-gray-800/70 backdrop-blur-sm text-xs text-gray-400">
+        <svg class="w-4 h-4 mr-2 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+        </svg>
+        Secured by MedChain™ Blockchain Technology • {{ "now"|date:"F d, Y" }}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
